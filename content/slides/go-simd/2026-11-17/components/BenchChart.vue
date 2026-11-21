@@ -6,7 +6,6 @@ const rows = [
   { name: 'scalar loop', ns: 3283, tone: 'muted' },
   { name: 'AVX2 assembly', ns: 316, tone: 'pink' },
   { name: 'simd (portable)', ns: 308, tone: 'blue' },
-  { name: 'archsimd AVX2', ns: 313, tone: 'sky' },
 ]
 const max = Math.max(...rows.map(r => r.ns))
 const pixels = 36
@@ -37,5 +36,4 @@ const blocks = (ns: number) => Math.max(1, Math.round(pixels * ns / max))
 .muted { background: var(--arc-muted); }
 .pink { background: var(--arc-pink); }
 .blue { background: var(--arc-blue); }
-.sky { background: var(--arc-sky); }
 </style>

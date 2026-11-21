@@ -223,7 +223,7 @@ heal: true
 <WeaponGet :on="$clicks >= 1" />
 
 <!--
-- Go 1.26 shipped simd/archsimd; Go 1.27 adds portable simd.
+- Go 1.27 adds portable simd.
 - [click] Crate pops, gopher gets the new weapon: the simd package. Build with GOEXPERIMENT=simd.
 -->
 
@@ -382,52 +382,6 @@ clicks: 3
 -->
 
 ---
-layout: default
-clicks: 2
----
-
-## Secret exit: `archsimd`
-
-<div class="grid-2-wide code-sm">
-<div class="dialog" data-name="add_archsimd_amd64.go">
-
-```go {2-5|7-11}
-func AddArch(dst, a, b []float32) {
-	if !archsimd.X86.AVX2() {
-		AddScalar(dst, a, b)
-		return
-	}
-	i := 0
-	for ; i < len(dst)-8+1; i += 8 {
-		x := archsimd.LoadFloat32x8(a[i : i+8])
-		y := archsimd.LoadFloat32x8(b[i : i+8])
-		x.Add(y).Store(dst[i : i+8])
-	}
-	AddScalar(dst[i:], a[i:], b[i:])
-}
-```
-
-</div>
-<div>
-
-<ArchVenn :step="$clicks" />
-
-<WhipWall />
-
-</div>
-</div>
-
-<!--
-- amd64 since Go 1.26; Go 1.27 adds arm64 (NEON) and wasm. Fixed sizes (Float32x8); you check the CPU. Skip the check → SIGILL.
-- If asked about arm64: archsimd.ARM64.* checks; NEON is always there. SVE is coming in 1.28+.
-- Venn: three CPU families.
-- [click] Code: size and CPU are explicit. Middle lights up = simd, what every CPU shares.
-- [click] Whole circle = archsimd: everything this CPU can do (GFNI, AES…).
-- Default to simd. Drop down for one op via v.ToArch() / FromArch.
-- Whip the wall, find the roast: the hidden room only some CPUs have.
--->
-
----
 layout: section
 level: 4
 label: 'HIGH SCORES'
@@ -437,9 +391,18 @@ label: 'HIGH SCORES'
 
 <p>4,096 floats · Ryzen 9 7950X3D</p>
 
+<div style="width: 350px; margin: 20px auto 0">
+<WhipWall />
+</div>
+
+<!--
+- Castlevania nod: whip the wall, find the hidden roast.
+- Now find the reward in the benchmark numbers.
+-->
+
 ---
 layout: default
-clicks: 4
+clicks: 3
 ---
 
 ## Adding 4,096 floats
@@ -448,20 +411,19 @@ clicks: 4
 
 <BenchChart :step="$clicks" />
 
-<p v-click="3" style="margin-top: 22px"><span class="combo-badge">NEW RECORD · ~10× FASTER</span></p>
+<p v-click="2" style="margin-top: 22px"><span class="combo-badge">NEW RECORD · ~10× FASTER</span></p>
 
-<SpeedDash :go="$clicks >= 3" />
+<SpeedDash :go="$clicks >= 2" />
 </div>
 
-<TripCost :on="$clicks >= 4" />
+<TripCost :on="$clicks >= 3" />
 
 
 <!--
 - Go 1.27.0, mean of 5 runs, examples/bench-output.txt.
 - Scalar baseline: ~3.3 µs.
 - [click] Hand-written AVX2: ~10× faster.
-- [click] Portable simd (16 lanes here): same speed. Plain Go.
-- [click] archsimd: also the same. Portable costs nothing here.
+- [click] Portable simd (16 lanes here): same speed. Plain Go. New record.
 - [click] Why >8×: every loop trip pays a check + jump (pink). Scalar pays it per float; SIMD once per 8.
 - 16 vs 8 lanes barely changes (308 vs 329 ns): next slide.
 - GODEBUG=simd=0 (emulated) ~10.7 µs: slower than scalar.
@@ -520,6 +482,24 @@ label: 'LIVE PLAY'
 - Click 512, then 256, 128, OFF. ~1 s each.
 - OFF: emulated, slower than scalar: "not very effective". Never ship that without testing.
 - If live fails, the status line says REPLAY: just keep talking.
+-->
+
+---
+layout: default
+clicks: 3
+label: 'USE CASES'
+---
+
+## Same lanes, different jobs
+
+<SIMDUseCases :step="$clicks" />
+
+<!--
+- Three quick examples; sketches, not instruction counts or measured speedups.
+- [click] Dot product: lane-wise multiply, then combine the products. Vector-search scores.
+- [click] Matrix × vertex positions: rotate the little ship. CPU-side graphics example, not a GPU claim.
+- [click] Image processing: add brightness across pixel values. Real code must handle range limits.
+- If asked: Go 1.27 portable simd has no ReduceSum; combine lanes explicitly or use a suitable implementation.
 -->
 
 ---
@@ -613,6 +593,30 @@ label: 'BOSS TIPS'
 -->
 
 ---
+layout: default
+label: 'FURTHER STUDY'
+---
+
+## More side quests
+
+- **CPU-specific instructions** — `simd/archsimd`
+- **Masks** — comparisons and per-lane selection
+- **Reductions** — dot products, sums and floating-point accuracy
+- **Data layout** — contiguous slices, cache and bandwidth
+
+<p class="muted" style="margin-top: 32px; font-size: 24px">
+Read more: <a href="https://go.dev/blog/simd-experiment">go.dev/blog/simd-experiment</a><br>
+CPU-specific API: <a href="https://go.dev/blog/archsimd">go.dev/blog/archsimd</a>
+</p>
+
+<!--
+- Optional next steps, not another API walkthrough.
+- archsimd: explicit vector shapes, feature checks and fallback paths; example stays in examples/.
+- Masks select lanes; reductions combine lanes and need care with rounding and inactive lanes.
+- Data layout and bandwidth often matter as much as arithmetic width. Measure first.
+-->
+
+---
 layout: statement
 label: 'CONTINUE?'
 ---
@@ -624,7 +628,7 @@ label: 'CONTINUE?'
 <ContinueCountdown />
 
 <p class="muted" style="font-size: 24px; line-height: 1.7">
-go.dev/blog/simd-experiment · go.dev/blog/archsimd<br>
+go.dev/blog/simd-experiment<br>
 code: gitlab.com/hmajid2301/slides · <code>content/slides/go-simd/2026-11-17/examples</code>
 </p>
 
