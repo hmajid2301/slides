@@ -82,9 +82,10 @@ const fmt = (ns: number) => ns >= 1000 ? `${(ns / 1000).toFixed(1)} µs` : `${Ma
       <p class="status" :class="{ live }">{{ note }}</p>
     </div>
 
-    <!-- Pokémon battle text box nod. -->
+    <!-- Pokémon battle text box nod; Portal nod for the emulated result. -->
     <p class="verdict" :class="{ show: speedup > 0 }">
-      <template v-if="speedup >= 1">It's super effective! <b>{{ speedup.toFixed(1) }}×</b> faster</template>
+      <template v-if="width === '0' && speedup > 0">The SIMD speed-up is a lie: <b class="bad">{{ (1 / speedup).toFixed(1) }}× slower</b></template>
+      <template v-else-if="speedup >= 1">It's super effective! <b>{{ speedup.toFixed(1) }}×</b> faster</template>
       <template v-else-if="speedup > 0">It's not very effective… <b class="bad">{{ (1 / speedup).toFixed(1) }}× slower</b></template>
       <template v-else>&nbsp;</template>
     </p>

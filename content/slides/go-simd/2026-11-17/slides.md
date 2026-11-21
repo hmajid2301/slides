@@ -304,9 +304,11 @@ func AddSIMD(dst, a, b []float32) {
 
 </div>
 
+<p v-if="$clicks === 1" class="poke-box evolve">What? <b>AddScalar</b> is evolving!</p>
+
 <!--
 - Start: our scalar loop.
-- [click] Same signature. Float32s has no fixed size.
+- [click] What? AddScalar is evolving! Same signature. Float32s has no fixed size.
 - [click] Empty vector, only used to ask its size. n is fixed at startup: 4, 8 or 16.
 - [click] Load a chunk, Add, Store. Odd bound `len-n+1` lets the compiler drop bounds checks.
 - [click] Tail: leftovers that don't fill a vector. Missing lanes are zero-filled; _ = how many loaded.
@@ -343,7 +345,7 @@ label: 'REMATCH'
 - The World 2 boss again, now we fight in plain Go.
 - One shot = one add instruction (simplified).
 - [click] Scalar: one add per instruction, one hit.
-- [click] simd: 8 adds per instruction, 8 hits.
+- [click] simd: 8 adds per instruction, 8 hits. FINISH HIM!
 - [click] Second volley, K.O. 2 add instructions instead of 16. Bee drops to the floor.
 -->
 
@@ -530,7 +532,7 @@ label: 'LIVE PLAY'
 <!--
 - Needs `pnpm dev` (runs go test in examples/ with Go 1.27). Static build replays recorded numbers.
 - Click 512, then 256, 128, OFF. ~1 s each.
-- OFF: emulated, slower than scalar: "not very effective". Never ship that without testing.
+- OFF: emulated, slower than scalar: the speed-up is a lie. Never ship that without testing.
 - If live fails, the status line says REPLAY: just keep talking.
 -->
 
@@ -583,7 +585,6 @@ label: 'TRAPS'
 
 ### Branchy loops
 `if` per element
-<BranchLanes />
 
 </div>
 <div v-click class="cart pink">
@@ -596,7 +597,6 @@ label: 'TRAPS'
 
 ### Pointer chasing
 maps, `[]*T`, lists
-<ChompDots />
 
 </div>
 <div v-click class="cart pink">
