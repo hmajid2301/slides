@@ -1,9 +1,11 @@
 ---
 theme: default
+addons:
+  - slidev-addon-live-quiz
 title: 'The Fast and the Floatiest: SIMD in Go 1.27'
 author: Haseeb Majid
 presenter: true
-duration: 15min
+duration: 20min
 timer: countdown
 download: false
 lineNumbers: false
@@ -41,7 +43,8 @@ label: 'INSERT COIN'
 </div>
 
 <!--
-- 15 min. You write Go daily; no CPU knowledge assumed.
+- 20 min incl. 5 quiz rounds. You write Go daily; no CPU knowledge assumed.
+- Before: sign-in approved in terminal, presenter view open.
 - One example all the way through: add two []float32 slices.
 - Easter egg: click the gopher for a coin.
 - Pixel gopher: own sprite after the Go gopher by Renée French (CC BY 4.0).
@@ -59,7 +62,10 @@ clicks: 1
 
 <p v-click class="muted">The CPU next to it could do <strong>eight</strong>. Or sixteen.</p>
 
+<QuizJoin compact />
+
 <!--
+- Scan the QR now: quiz after each world.
 - Pause before the click.
 - [click] One beam clears the row. Today: how Go 1.27 lets you use the other seven, in plain Go.
 -->
@@ -156,6 +162,17 @@ layout: default
 -->
 
 ---
+layout: default
+clicks: 3
+---
+
+<QuizQuestion id="w1-lanes" :step="$clicks" />
+
+<!--
+- [click] Open, 15 s. [click] Reveal. [click] Leaderboard.
+-->
+
+---
 layout: section
 level: 2
 label: 'THE OLD WAY'
@@ -203,6 +220,17 @@ hurtAt: 6
 - [click] Intel/AMD file. [click] ARM file. [click] another. [click] Go fallback.
 - [click] Plus runtime CPU checks and tests for every combo.
 - [click] Bee stings the gopher. Worth it for crypto in the stdlib, not your service.
+-->
+
+---
+layout: default
+clicks: 3
+---
+
+<QuizQuestion id="w2-assembly" :step="$clicks" />
+
+<!--
+- [click] Open, 15 s. [click] Reveal. [click] Leaderboard.
 -->
 
 ---
@@ -382,6 +410,17 @@ clicks: 3
 -->
 
 ---
+layout: default
+clicks: 3
+---
+
+<QuizQuestion id="w3-dispatch" :step="$clicks" />
+
+<!--
+- [click] Open, 15 s. [click] Reveal. [click] Leaderboard.
+-->
+
+---
 layout: section
 level: 4
 label: 'HIGH SCORES'
@@ -466,6 +505,17 @@ label: 'KITCHEN'
 - [click] New knife chops 16 at once, but he still carries 8 per trip: two walks per chop.
 - Bars: chopping got cheaper, walking didn't. 329 → 308 ns.
 - The maths was never the slow part.
+-->
+
+---
+layout: default
+clicks: 3
+---
+
+<QuizQuestion id="w4-bandwidth" :step="$clicks" />
+
+<!--
+- [click] Open, 15 s. [click] Reveal. [click] Leaderboard.
 -->
 
 ---
@@ -614,6 +664,31 @@ CPU-specific API: <a href="https://go.dev/blog/archsimd">go.dev/blog/archsimd</a
 - archsimd: explicit vector shapes, feature checks and fallback paths; example stays in examples/.
 - Masks select lanes; reductions combine lanes and need care with rounding and inactive lanes.
 - Data layout and bandwidth often matter as much as arithmetic width. Measure first.
+-->
+
+---
+layout: default
+clicks: 3
+label: 'BONUS ROUND'
+---
+
+<QuizQuestion id="bonus-references" :step="$clicks" />
+
+<!--
+- Read the counting rule out loud.
+- [click] Open, 15 s. [click] Reveal: all 16 names. [click] Leaderboard.
+-->
+
+---
+layout: default
+label: 'NEW HIGH SCORE'
+---
+
+<QuizWinner />
+
+<!--
+- Winner is saved on arrival. If "Save results again" shows, click it.
+- Congratulate, then on.
 -->
 
 ---

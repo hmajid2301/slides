@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { fileURLToPath } from 'node:url'
+import { liveQuiz } from 'slidev-addon-live-quiz/vite'
 
 // Dev-only live benchmark for the "Live bench" slide.
 // GET /__bench?simd=0|128|256|512 runs one fixed `go test -bench` in ./examples.
@@ -38,6 +39,7 @@ function send(res: ServerResponse, status: number, body: unknown) {
 
 export default {
   plugins: [
+    ...liveQuiz({ editionDir: fileURLToPath(new URL('.', import.meta.url)), skin: 'arcade' }),
     {
       name: 'go-simd-live-bench',
       apply: 'serve' as const,
