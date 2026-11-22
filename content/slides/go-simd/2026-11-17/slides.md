@@ -181,11 +181,10 @@ layout: default
 clicks: 4
 ---
 
-## Hard mode: talking to the CPU yourself
-
 <CpuMachine :step="$clicks" />
 
 <!--
+- Hard mode: talking to the CPU yourself.
 - Assembly = the CPU's own instructions. Simplified; real file is ~30 lines.
 - "Step" = one instruction; real timing is messier.
 - [click] Load: 8 numbers memory → register Y0.

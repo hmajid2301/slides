@@ -10,8 +10,8 @@ const a = [1, 2, 3, 4, 5, 6, 7, 8]
 const b = [10, 20, 30, 40, 50, 60, 70, 80]
 const cell = 38
 const gap = 4
-const memX = 70
-const regX = 470
+const memX = 80
+const regX = 530
 const x = (base: number, i: number) => base + i * (cell + gap)
 const rows = { a: 70, b: 150, dst: 300, y0: 120, y1: 210 }
 
@@ -48,12 +48,12 @@ const outTok = (i: number) => s.value >= 4 ? at(x(memX, i), rows.dst) : at(x(reg
       </div>
     </div>
 
-    <svg viewBox="0 0 860 370" shape-rendering="crispEdges" role="img"
+    <svg viewBox="0 0 900 370" shape-rendering="crispEdges" role="img"
       aria-label="Eight floats load from memory into CPU registers, add in one step, and store back">
       <!-- memory stick -->
-      <rect x="20" y="30" width="370" height="320" class="ram" />
-      <rect v-for="p in 9" :key="`rp${p}`" :x="20 + p * 38" y="350" width="16" height="12" class="pin" />
-      <text x="36" y="56" class="title">MEMORY</text>
+      <rect x="10" y="30" width="420" height="320" class="ram" />
+      <rect v-for="p in 9" :key="`rp${p}`" :x="10 + p * 42" y="350" width="16" height="12" class="pin" />
+      <text x="26" y="56" class="title">MEMORY</text>
       <text :x="memX - 12" :y="rows.a + 26" text-anchor="end" class="lbl">a</text>
       <text :x="memX - 12" :y="rows.b + 26" text-anchor="end" class="lbl">b</text>
       <text :x="memX - 12" :y="rows.dst + 26" text-anchor="end" class="lbl">dst</text>
@@ -64,15 +64,15 @@ const outTok = (i: number) => s.value >= 4 ? at(x(memX, i), rows.dst) : at(x(reg
       </template>
 
       <!-- bus -->
-      <rect x="390" y="180" width="44" height="16" class="bus" :class="{ on: s >= 1 && s !== 3 }" />
+      <rect x="430" y="180" width="44" height="16" class="bus" :class="{ on: s >= 1 && s !== 3 }" />
 
       <!-- CPU chip -->
       <g class="chip">
-        <rect v-for="p in 8" :key="`ct${p}`" :x="440 + p * 42" y="22" width="14" height="14" class="pin" />
-        <rect v-for="p in 8" :key="`cb${p}`" :x="440 + p * 42" y="334" width="14" height="14" class="pin" />
-        <rect x="434" y="36" width="410" height="298" class="die" />
-        <text x="452" y="66" class="title">CPU</text>
-        <text x="830" y="66" text-anchor="end" class="clock" :class="{ tick: s > 0 }">STEP {{ Math.min(s, 4) }}</text>
+        <rect v-for="p in 8" :key="`ct${p}`" :x="480 + p * 42" y="22" width="14" height="14" class="pin" />
+        <rect v-for="p in 8" :key="`cb${p}`" :x="480 + p * 42" y="334" width="14" height="14" class="pin" />
+        <rect x="474" y="36" width="410" height="298" class="die" />
+        <text x="492" y="66" class="title">CPU</text>
+        <text x="870" y="66" text-anchor="end" class="clock" :class="{ tick: s > 0 }">STEP {{ Math.min(s, 4) }}</text>
         <text :x="regX - 10" :y="rows.y0 + 26" text-anchor="end" class="lbl">Y0</text>
         <text :x="regX - 10" :y="rows.y1 + 26" text-anchor="end" class="lbl">Y1</text>
         <template v-for="i in 8" :key="`r${i}`">
