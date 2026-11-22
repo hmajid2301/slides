@@ -33,7 +33,7 @@ const filled = computed(() => Math.round(blocks * $page.value / Math.max(1, slid
             <path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
           </svg>
         </span>
-        <span class="hud-coins"><i aria-hidden="true" />×<QuizScore /></span>
+        <!-- Quiz off: restore <span class="hud-coins"><i aria-hidden="true" />×<QuizScore /></span> -->
         GO 1.27
       </span>
     </header>

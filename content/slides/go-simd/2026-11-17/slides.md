@@ -32,9 +32,7 @@ label: 'INSERT COIN'
 
 # The Fast and the Floatiest
 
-### SIMD in Go 1.27. No assembly.
-
-<p class="muted">Haseeb Majid · haseebmajid.dev</p>
+### SIMD in Go 1.27.
 
 <p class="press-start">▶ PRESS START</p>
 
@@ -43,11 +41,6 @@ label: 'INSERT COIN'
 </div>
 
 <!--
-- 20 min incl. 5 quiz rounds. You write Go daily; no CPU knowledge assumed.
-- Before: sign-in approved in terminal, presenter view open.
-- One example all the way through: add two []float32 slices.
-- Easter egg: click the gopher for a coin.
-- Pixel gopher: own sprite after the Go gopher by Renée French (CC BY 4.0).
 -->
 
 ---
@@ -62,10 +55,7 @@ clicks: 1
 
 <p v-click class="muted">The CPU next to it could do <strong>eight</strong>. Or sixteen.</p>
 
-<QuizJoin compact />
-
 <!--
-- Scan the QR now: quiz after each world.
 - Pause before the click.
 - [click] Today: how Go 1.27 lets you use the other seven, in plain Go.
 -->
