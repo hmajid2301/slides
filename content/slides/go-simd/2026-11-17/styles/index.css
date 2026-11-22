@@ -266,14 +266,6 @@ html, body, #app { background: var(--arc-bg); }
   border: 4px solid #ffffff; outline: 4px solid #04121c; box-shadow: 6px 6px 0 #04121c;
 }
 .arcade .hint-box b { color: var(--arc-yellow); }
-.arcade .poke-box {
-  position: absolute; right: 64px; bottom: 70px; z-index: 3; margin: 0; padding: 10px 24px;
-  font: 700 28px var(--arc-pixel); color: #04121c;
-  background: #fff; border: 4px solid #04121c; outline: 4px solid #fff; box-shadow: 0 0 0 8px #04121c;
-}
-.arcade .poke-box b { color: #1d6fd0; }
-.arcade .poke-box.evolve { animation: evolve 300ms steps(2, jump-none) 4; }
-@keyframes evolve { 50% { background: #fddd00 } }
 
 /* Statement */
 .arcade.statement .arcade-body { align-items: center; text-align: center; }
@@ -283,7 +275,7 @@ html, body, #app { background: var(--arc-bg); }
 
 @media (prefers-reduced-motion: reduce) {
   .arcade.cover .press-start, .arcade .glitch, .arcade .dialog::after,
-  .arcade.section .intermission > *, .arcade .poke-box { animation: none; }
+  .arcade.section .intermission > * { animation: none; }
   .arcade .warp { display: none; }
   .slidev-vclick-target { transition-duration: 0ms !important; }
 }

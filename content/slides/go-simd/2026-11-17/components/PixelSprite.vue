@@ -21,6 +21,48 @@ const sprites: Record<string, { rows: string[], colours: Record<string, string> 
     ],
     colours: { D: '#04121c', Y: '#fddd00', K: '#1a1a1a', W: '#ffffff', L: '#bfe9ff', S: '#c9c9c9' },
   },
+  ember: {
+    rows: [
+      '................',
+      '................',
+      '........KKKK....',
+      '.......KOOOOK...',
+      '......KOOWKOOK..',
+      '......KOOOOOOK..',
+      '.......KOOOOK...',
+      '..F...KKOOOK....',
+      '.FRF.KOOCCOK....',
+      '.FRF.KOOCCOOK...',
+      '..R..KOOCCOK....',
+      '..K.KOOOCCOK....',
+      '..KOOOOOCCOK....',
+      '...KKOOOOOK.....',
+      '.....KOK.KOK....',
+      '.....KKK.KKK....',
+    ],
+    colours: { K: '#04121c', O: '#ff8a2a', W: '#ffffff', C: '#ffe08a', F: '#ff3b1f', R: '#fddd00' },
+  },
+  blaze: {
+    rows: [
+      '..........K.....',
+      '.........KRK....',
+      '........KRRRKK..',
+      '.......KRRRRRRK.',
+      '.......KRRWKRRRK',
+      '.......KRRRRRRK.',
+      '..F.....KRRRRK..',
+      '.FYF...KRRRRK...',
+      '.FRF..KRRCCRK...',
+      'FRRRF.KRRCCRRK..',
+      '.FRF.KRRRCCRK...',
+      '..K..KRRRCCRK...',
+      '..KRRRRRRCCRK...',
+      '...KKRRRRRRK....',
+      '.....KRK.KRK....',
+      '....KKKK.KKKK...',
+    ],
+    colours: { K: '#04121c', R: '#e0452b', W: '#ffffff', C: '#ffe08a', F: '#ff3b1f', Y: '#fddd00' },
+  },
   rex: {
     rows: [
       '........GGGGGGG.',
@@ -44,7 +86,7 @@ const sprites: Record<string, { rows: string[], colours: Record<string, string> 
   },
 }
 
-const props = withDefaults(defineProps<{ name: 'bee' | 'rex', size?: number }>(), { size: 96 })
+const props = withDefaults(defineProps<{ name: 'bee' | 'rex' | 'ember' | 'blaze', size?: number }>(), { size: 96 })
 const pixels = computed(() => {
   const s = sprites[props.name]
   return s.rows.flatMap((row, y) => [...row].flatMap((c, x) =>

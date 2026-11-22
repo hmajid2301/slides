@@ -304,7 +304,7 @@ func AddSIMD(dst, a, b []float32) {
 
 </div>
 
-<p v-if="$clicks === 1" class="poke-box evolve">What? <b>AddScalar</b> is evolving!</p>
+<EvolveLizard :step="$clicks" />
 
 <!--
 - Start: our scalar loop.
