@@ -164,6 +164,7 @@ layout: default
 ---
 layout: default
 clicks: 3
+liveOnly: true
 ---
 
 <QuizQuestion id="w1-lanes" :step="$clicks" />
@@ -225,6 +226,7 @@ hurtAt: 6
 ---
 layout: default
 clicks: 3
+liveOnly: true
 ---
 
 <QuizQuestion id="w2-assembly" :step="$clicks" />
@@ -414,6 +416,7 @@ clicks: 3
 ---
 layout: default
 clicks: 3
+liveOnly: true
 ---
 
 <QuizQuestion id="w3-dispatch" :step="$clicks" />
@@ -512,6 +515,7 @@ label: 'KITCHEN'
 ---
 layout: default
 clicks: 3
+liveOnly: true
 ---
 
 <QuizQuestion id="w4-bandwidth" :step="$clicks" />
@@ -669,6 +673,7 @@ CPU-specific API: <a href="https://go.dev/blog/archsimd">go.dev/blog/archsimd</a
 ---
 layout: default
 clicks: 3
+liveOnly: true
 label: 'BONUS ROUND'
 ---
 
@@ -682,6 +687,7 @@ label: 'BONUS ROUND'
 ---
 layout: default
 label: 'NEW HIGH SCORE'
+liveOnly: true
 ---
 
 <QuizWinner />
