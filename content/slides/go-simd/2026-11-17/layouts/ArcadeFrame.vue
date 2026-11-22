@@ -39,14 +39,13 @@ const filled = computed(() => Math.round(blocks * $page.value / Math.max(1, slid
     </header>
     <main class="arcade-body"><slot /></main>
     <footer class="arcade-footer">
-      <span>SIMD WITHOUT ASSEMBLY</span>
+      <span />
       <span class="arcade-bar" aria-hidden="true">
         <i v-for="n in blocks" :key="n" :class="{ on: n <= filled }" />
       </span>
     </footer>
     <div class="arcade-bg" aria-hidden="true">
       <i class="bg-qblock" :class="{ hit: variant === 'section' }" />
-      <i class="bg-ufo" /><i class="bg-duck" /><i class="bg-ghost" />
     </div>
     <slot name="overlay" />
   </div>
