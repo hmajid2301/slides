@@ -387,3 +387,6 @@ html, body, #app { background: var(--arc-bg); }
 .bg-qblock.hit::before { content: ''; }
 @keyframes bg-bob { 50% { transform: translateY(-3px) } }
 @media (prefers-reduced-motion: reduce) { .arcade-bg i, .hud-hearts svg { animation: none !important } .arcade-bg :is(.bg-ufo, .bg-duck, .bg-ghost) { display: none } }
+
+.arcade .simd-acronym { font: 700 24px var(--arc-pixel); letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 3px 3px 0 #04121c; margin: 0 0 18px; }
+.arcade .simd-acronym b { color: var(--arc-yellow); }

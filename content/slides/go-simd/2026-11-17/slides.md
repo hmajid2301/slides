@@ -56,7 +56,7 @@ label: 'TITLE SCREEN'
 clicks: 1
 ---
 
-<InvaderRow :shot="$clicks >= 1" />
+<p class="simd-acronym"><b>S</b>ingle <b>I</b>nstruction · <b>M</b>ultiple <b>D</b>ata</p>
 
 # Your loop adds **one** number at a time.
 
@@ -67,7 +67,7 @@ clicks: 1
 <!--
 - Scan the QR now: quiz after each world.
 - Pause before the click.
-- [click] One beam clears the row. Today: how Go 1.27 lets you use the other seven, in plain Go.
+- [click] Today: how Go 1.27 lets you use the other seven, in plain Go.
 -->
 
 ---
