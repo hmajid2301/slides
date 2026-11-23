@@ -10,12 +10,12 @@ const { $page, $frontmatter, $clicks } = useSlideContext()
 const world = computed(() => slides.value
   .filter(s => s.no <= $page.value && s.meta.slide?.frontmatter.layout === 'section')
   .at(-1))
+// HUD shows only "WORLD n-m" (n = section level, m = slides since it); blank before World 1.
 const kicker = computed(() => {
-  if ($frontmatter.label && !world.value) return $frontmatter.label
   if (!world.value) return ''
-  const fm = world.value.meta.slide!.frontmatter
   const stage = $page.value - world.value.no
-  return stage === 0 ? `WORLD ${fm.level}` : `WORLD ${fm.level}-${stage} · ${fm.label}`
+  const level = world.value.meta.slide!.frontmatter.level
+  return stage === 0 ? `WORLD ${level}` : `WORLD ${level}-${stage}`
 })
 // HUD: hearts drop to 2 from click `hurtAt` (boss slide); `heal` flashes them back on the power-up.
 const hearts = computed(() => $frontmatter.hurtAt != null && $clicks.value >= $frontmatter.hurtAt ? 2 : 3)

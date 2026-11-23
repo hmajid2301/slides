@@ -24,7 +24,6 @@ drawings:
   enabled: true
   presenterOnly: true
 layout: cover
-label: 'INSERT COIN'
 ---
 
 <div class="grid-2-wide">
@@ -45,7 +44,6 @@ label: 'INSERT COIN'
 
 ---
 layout: statement
-label: 'TITLE SCREEN'
 clicks: 1
 ---
 
@@ -62,7 +60,6 @@ clicks: 1
 
 ---
 layout: default
-label: 'TUTORIAL'
 ---
 
 ## The loop we all write
@@ -92,7 +89,6 @@ func AddScalar(dst, a, b []float32) {
 ---
 layout: section
 level: 1
-label: 'INSIDE THE CPU'
 ---
 
 # Inside the CPU
@@ -166,7 +162,6 @@ liveOnly: true
 ---
 layout: section
 level: 2
-label: 'THE OLD WAY'
 lives: 1
 ---
 
@@ -227,7 +222,6 @@ liveOnly: true
 ---
 layout: section
 level: 3
-label: 'GO 1.27'
 lives: 3
 clicks: 1
 heal: true
@@ -325,7 +319,6 @@ clicks: 4
 ---
 layout: default
 clicks: 3
-label: 'REMATCH'
 ---
 
 ## Rematch: same bee, new weapon
@@ -396,7 +389,6 @@ liveOnly: true
 ---
 layout: section
 level: 4
-label: 'HIGH SCORES'
 ---
 
 # High scores
@@ -442,7 +434,6 @@ clicks: 3
 ---
 layout: default
 clicks: 3
-label: 'CACHE WALL'
 ---
 
 ## Cache me if you can
@@ -463,7 +454,6 @@ label: 'CACHE WALL'
 ---
 layout: default
 clicks: 1
-label: 'KITCHEN'
 ---
 
 ## The chef and the fridge
@@ -493,7 +483,6 @@ liveOnly: true
 
 ---
 layout: default
-label: 'LIVE PLAY'
 ---
 
 ## Live: pick a width
@@ -510,7 +499,6 @@ label: 'LIVE PLAY'
 ---
 layout: default
 clicks: 3
-label: 'USE CASES'
 ---
 
 ## Same lanes, different jobs
@@ -528,7 +516,6 @@ label: 'USE CASES'
 ---
 layout: default
 clicks: 3
-label: 'SIDE QUEST'
 ---
 
 ## Do I need this?
@@ -546,7 +533,6 @@ label: 'SIDE QUEST'
 
 ---
 layout: default
-label: 'TRAPS'
 ---
 
 <TrapCard :show="$clicks >= 1" />
@@ -592,7 +578,6 @@ maps, `[]*T`, lists
 
 ---
 layout: default
-label: 'BOSS TIPS'
 ---
 
 ## Before you ship it
@@ -618,7 +603,6 @@ label: 'BOSS TIPS'
 
 ---
 layout: default
-label: 'FURTHER STUDY'
 ---
 
 ## More side quests
@@ -644,7 +628,6 @@ CPU-specific API: <a href="https://go.dev/blog/archsimd">go.dev/blog/archsimd</a
 layout: default
 clicks: 3
 liveOnly: true
-label: 'BONUS ROUND'
 ---
 
 <QuizQuestion id="bonus-references" :step="$clicks" />
@@ -656,7 +639,6 @@ label: 'BONUS ROUND'
 
 ---
 layout: default
-label: 'NEW HIGH SCORE'
 liveOnly: true
 ---
 
@@ -669,7 +651,6 @@ liveOnly: true
 
 ---
 layout: default
-label: 'CREDITS'
 ---
 
 ## Special thanks
@@ -694,7 +675,6 @@ label: 'CREDITS'
 
 ---
 layout: statement
-label: 'CONTINUE?'
 ---
 
 <PixelGopher :size="140" bob />
