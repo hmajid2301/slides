@@ -189,20 +189,19 @@ clicks: 4
 
 ---
 layout: default
-clicks: 6
-hurtAt: 6
+clicks: 2
+hurtAt: 2
 ---
 
 ## Boss fight: one file per CPU
 
 <BossFiles :step="$clicks" />
 
-<p v-click="6" class="game-over" style="font-size: 40px; margin: 22px auto 0; transition-delay: 1.4s">GAME OVER <span class="muted" style="font-size: 24px">(for most teams)</span></p>
+<p v-click="2" class="game-over" style="font-size: 40px; margin: 22px auto 0; transition-delay: 1.4s">GAME OVER <span class="muted" style="font-size: 24px">(for most teams)</span></p>
 
 <!--
 - Assembly only runs on the CPU it was written for.
-- [click] Intel/AMD file. [click] ARM file. [click] another. [click] Go fallback.
-- [click] Plus runtime CPU checks and tests for every combo.
+- [click] Files drop in: Intel/AMD, ARM, IBM, Go fallback. Plus CPU checks and tests for every combo.
 - [click] Bee stings the gopher. Worth it for crypto in the stdlib, not your service.
 -->
 
