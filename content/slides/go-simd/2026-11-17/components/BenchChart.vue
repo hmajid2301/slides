@@ -3,12 +3,12 @@
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 99 })
 
 const rows = [
-  { name: 'scalar loop', ns: 3283, tone: 'muted' },
-  { name: 'AVX2 assembly', ns: 316, tone: 'pink' },
-  { name: 'simd (portable)', ns: 308, tone: 'blue' },
+  { name: 'plain Go loop', ns: 3283, tone: 'muted' },
+  { name: 'hand-written asm', ns: 316, tone: 'pink' },
+  { name: 'Go simd · 16 lanes', ns: 308, tone: 'blue' },
 ]
 const max = Math.max(...rows.map(r => r.ns))
-const pixels = 36
+const pixels = 32
 const blocks = (ns: number) => Math.max(1, Math.round(pixels * ns / max))
 </script>
 
@@ -26,7 +26,7 @@ const blocks = (ns: number) => Math.max(1, Math.round(pixels * ns / max))
 
 <style scoped>
 .bench { display: grid; gap: 18px; }
-.bench-row { display: grid; grid-template-columns: 260px 1fr 150px; padding-right: 8px; align-items: center; gap: 20px; }
+.bench-row { display: grid; grid-template-columns: 330px 1fr 150px; padding-right: 8px; align-items: center; gap: 20px; }
 .bench-name { font: 700 26px var(--arc-pixel); letter-spacing: .04em; }
 .bench-ns { font: 700 26px var(--arc-pixel); color: var(--arc-yellow); text-align: right; }
 .bench-bar { display: flex; gap: 3px; }

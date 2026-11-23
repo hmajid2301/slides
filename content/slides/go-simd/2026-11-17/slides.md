@@ -419,7 +419,7 @@ clicks: 3
 
 ## Adding 4,096 floats
 
-<div style="position: relative">
+<div v-show="$clicks < 3" style="position: relative">
 
 <BenchChart :step="$clicks" />
 
@@ -434,9 +434,9 @@ clicks: 3
 <!--
 - Go 1.27.0, mean of 5 runs, examples/bench-output.txt.
 - Scalar baseline: ~3.3 µs.
-- [click] Hand-written AVX2: ~10× faster.
-- [click] Portable simd (16 lanes here): same speed. Plain Go. New record.
-- [click] Why >8×: every loop trip pays a check + jump (pink). Scalar pays it per float; SIMD once per 8.
+- [click] Hand-written AVX2 assembly (8 lanes, the add_amd64.s file): ~10× faster.
+- [click] Go simd, no assembly; the runtime picked AVX-512, 16 lanes here. Same speed. New record.
+- [click] Why ~10× with 8 lanes: each load, add and store moves 8 floats (8×), and the loop counter, check and bounds checks are paid once per 8, not per float (~2×).
 - 16 vs 8 lanes barely changes (308 vs 329 ns): next slide.
 - GODEBUG=simd=0 (emulated) ~10.7 µs: slower than scalar.
 -->
@@ -452,6 +452,7 @@ label: 'CACHE WALL'
 <MemoryWall :step="$clicks" />
 
 <!--
+- Same bytes either way: 48 KB moved for 4,096 floats. SIMD moves them in bigger pieces.
 - Each chunk: load a and b, add, store. Blue = moving data, yellow = the add.
 - [click] 8 lanes: the add is a sliver; loads/stores dominate.
 - [click] 16 lanes: half the adds, same bytes to move. 329 → 308 ns.
