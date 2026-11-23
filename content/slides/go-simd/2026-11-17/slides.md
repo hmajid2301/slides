@@ -316,6 +316,28 @@ clicks: 4
 
 ---
 layout: default
+clicks: 2
+---
+
+## Choose your fighter
+
+<CharacterSelect :step="$clicks" />
+
+<p class="hint-box" style="margin: 30px auto 0; width: fit-content">
+<span v-if="$clicks === 0">One function → <b>4 builds</b>, each with its own <code>v.Len()</code></span>
+<span v-else-if="$clicks === 1">At startup the CPU picks the <b>widest it supports</b></span>
+<span v-else><code>GODEBUG=simd=256</code> picks one <b>for you</b></span>
+</p>
+
+<!--
+- Where n = v.Len() comes from. The compiler copies any function that uses simd types, once per width.
+- [click] Runtime checks the CPU once at startup and picks the widest copy. Calls go straight to it; no per-call check.
+- [click] GODEBUG=simd=0|128|256|512 overrides; handy for testing other widths. Verified: probe prints 4/4/8/16.
+- The @simd suffix shows up in profiles and stack traces.
+-->
+
+---
+layout: default
 clicks: 3
 ---
 
@@ -348,28 +370,6 @@ GOEXPERIMENT=simd go build ./...
 <!--
 - Experiment flag at build time; no cgo, no .s files.
 - No SIMD hardware? Still runs, emulated: fine for tests, never a speed-up.
--->
-
----
-layout: default
-clicks: 2
----
-
-## Choose your fighter
-
-<CharacterSelect :step="$clicks" />
-
-<p class="hint-box" style="margin: 30px auto 0; width: fit-content">
-<span v-if="$clicks === 0">One function → <b>4 builds</b>, one per vector width</span>
-<span v-else-if="$clicks === 1">At startup the CPU picks the <b>widest it supports</b></span>
-<span v-else><code>GODEBUG=simd=256</code> picks one <b>for you</b></span>
-</p>
-
-<!--
-- The compiler copies any function that uses simd types, once per width.
-- [click] Runtime checks the CPU once at startup and picks the widest copy. Calls go straight to it; no per-call check.
-- [click] GODEBUG=simd=0|128|256|512 overrides; handy for testing other widths. Verified: probe prints 4/4/8/16.
-- The @simd suffix shows up in profiles and stack traces.
 -->
 
 ---

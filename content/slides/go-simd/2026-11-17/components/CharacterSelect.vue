@@ -2,13 +2,13 @@
 import { computed } from 'vue'
 
 // Runtime dispatch as a fighter-select screen. Clicks:
-// 0 roster (compiler built 4 copies) · 1 CPU picks @simd512 (this Ryzen) · 2 GODEBUG override picks @simd256
+// 0 roster (compiler built 4 copies, each with its own v.Len()) · 1 CPU picks the widest it has · 2 GODEBUG override
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 0 })
 const fighters = [
-  { id: 'simd0', lanes: 4, label: 'EMULATED', stat: 'any CPU', bars: 1 },
-  { id: 'simd128', lanes: 4, label: 'SSE · NEON · wasm', stat: '4 lanes', bars: 2 },
-  { id: 'simd256', lanes: 8, label: 'AVX2', stat: '8 lanes', bars: 3 },
-  { id: 'simd512', lanes: 16, label: 'AVX-512', stat: '16 lanes', bars: 4 },
+  { id: 'simd0', lanes: 4, label: 'EMULATED' },
+  { id: 'simd128', lanes: 4, label: '128-bit' },
+  { id: 'simd256', lanes: 8, label: '256-bit' },
+  { id: 'simd512', lanes: 16, label: '512-bit' },
 ]
 const picked = computed(() => props.step >= 2 ? 2 : props.step === 1 ? 3 : -1)
 </script>
@@ -22,7 +22,7 @@ const picked = computed(() => props.step >= 2 ? 2 : props.step === 1 ? 3 : -1)
       <div class="lanes"><i v-for="l in f.lanes" :key="l" /></div>
       <div class="name">AddSIMD<b>@{{ f.id }}</b></div>
       <div class="label">{{ f.label }}</div>
-      <div class="stat">POWER <span v-for="b in 4" :key="b" :class="{ on: b <= f.bars }" /></div>
+      <div class="len"><code>v.Len()</code> = <b>{{ f.lanes }}</b></div>
     </div>
   </div>
 </template>
@@ -54,8 +54,7 @@ const picked = computed(() => props.step >= 2 ? 2 : props.step === 1 ? 3 : -1)
 .name { font: 600 18px var(--arc-mono); color: var(--arc-ink); }
 .name b { color: #5dc9e2; font-weight: 700; }
 .label { font: 700 18px var(--arc-pixel); color: #ffffff; letter-spacing: .06em; }
-.stat { font: 600 18px var(--arc-pixel); color: #b8d3e0; display: flex; gap: 4px; align-items: center; letter-spacing: .1em; }
-.stat span { width: 14px; height: 10px; background: var(--arc-line); }
-.stat span.on { background: #7ee787; }
+.len { font: 600 18px var(--arc-mono); color: #eaf2ff; }
+.len b { color: var(--arc-yellow); }
 @media (prefers-reduced-motion: reduce) { .card, .source { animation: none } }
 </style>
