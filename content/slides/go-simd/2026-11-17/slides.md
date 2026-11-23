@@ -111,7 +111,7 @@ clicks: 4
 - [click] Lid off: 2 chiplets × 8 cores + I/O die.
 - [click] One chiplet: 8 cores share a big L3.
 - [click] One core: integer side, vector side. Float maths lives in the vector unit.
-- [click] Registers: Z0, Z1, … each holds a row of floats side by side.
+- [click] Registers: Z0, Z1, … one float32 per lane, side by side.
 -->
 
 ---

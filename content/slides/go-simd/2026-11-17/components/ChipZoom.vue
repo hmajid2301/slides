@@ -56,13 +56,14 @@ const pipes = ['FMA', 'FMA', 'ADD', 'ADD']
 // Scene 4: register file, simplified to 8 lanes per register (real width varies by CPU).
 const rows = Array.from({ length: 8 }, (_, r) => r)
 const lanes = Array.from({ length: 8 }, (_, l) => l)
+const floats = ['1.5', '0.25', '3.0', '-2.0', '7.5', '0.1', '4.0', '9.9']
 
 const captions = [
   'My CPU, <b>lid on</b>',
   '<b>2 chiplets</b> × 8 cores',
   'One chiplet: <b>8 cores</b>',
   'One core: the <b>vector unit</b>',
-  'each register holds <b>8</b> floats side by side',
+  '',
 ]
 </script>
 
@@ -151,7 +152,11 @@ const captions = [
           <text x="84" :y="70 + r * 52" text-anchor="end" class="reg-n" :class="{ hot: r === 0 }">Z{{ r }}</text>
           <rect v-for="l in lanes" :key="l" :x="100 + l * 108" :y="40 + r * 52" width="104" height="40"
             :class="['lane', { z0: r === 0 }]" :style="r === 0 ? { animationDelay: `${l * 50}ms` } : undefined" />
+          <!-- show, don't tell: each Z0 lane holds one float -->
+          <text v-for="(v, l) in (r === 0 ? floats : [])" :key="`f${l}`" :x="152 + l * 108" y="68" text-anchor="middle" class="lane-val">{{ v }}</text>
         </g>
+        <text x="152" y="22" text-anchor="middle" class="lane-tag">float32</text>
+        <path d="M100 30 v6 h104 v-6" class="lane-brace" />
         <text x="500" y="482" text-anchor="middle" class="tag">… Z8 – Z31</text>
       </svg>
 
@@ -206,6 +211,9 @@ const captions = [
 
 .lane { fill: #1f3d63; stroke: #5dc9e2; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .lane.z0 { fill: var(--arc-yellow); stroke: #04121c; }
+.lane-val { font: 700 20px var(--arc-mono); fill: #04121c; }
+.lane-tag { font: 700 18px var(--arc-pixel); fill: var(--arc-yellow); letter-spacing: .08em; }
+.lane-brace { fill: none; stroke: var(--arc-yellow); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .scene.now .lane.z0 { animation: lane-pop 360ms steps(3, end) both; }
 .reg-n { font: 700 24px var(--arc-mono); fill: #eaf2ff; }
 .reg-n.hot { fill: var(--arc-yellow); }
