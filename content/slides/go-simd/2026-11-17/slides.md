@@ -344,19 +344,9 @@ label: 'REMATCH'
 layout: default
 ---
 
-## Inventory
+## Build it
 
-<div class="grid-2">
-<div>
-
-- `simd.Float32s`: **no size in the type**
-- `LoadFloat32s` / `Store`
-- `.Add` `.Mul` `.MulAdd` `.Max` …
-- `LoadFloat32sPart` / `StorePart`
-
-</div>
-<div>
-<div class="dialog" data-name="build it">
+<div class="dialog" data-name="terminal">
 
 ```sh
 GOEXPERIMENT=simd go build ./...
@@ -364,18 +354,9 @@ GOEXPERIMENT=simd go build ./...
 
 </div>
 
-<p class="hint-box">No SIMD hardware? Still runs, <b>emulated</b>.</p>
-
-<RexRun />
-</div>
-</div>
-
 <!--
-- Types are plural Go types: Float32s, Int8s, Uint64s.
-- Load/Store: slices in and out. Part variants: tails.
 - Experiment flag at build time; no cgo, no .s files.
-- T-rex: like the offline browser game, it still plays without the fancy hardware.
-- Emulated: fine for tests, never a speed-up. Numbers on the live slide.
+- No SIMD hardware? Still runs, emulated: fine for tests, never a speed-up.
 -->
 
 ---

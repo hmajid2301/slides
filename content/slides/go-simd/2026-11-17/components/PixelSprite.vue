@@ -63,30 +63,9 @@ const sprites: Record<string, { rows: string[], colours: Record<string, string> 
     ],
     colours: { K: '#04121c', R: '#d8362a', W: '#ffffff', C: '#ffe08a', F: '#ff3b1f', Y: '#fddd00' },
   },
-  rex: {
-    rows: [
-      '........GGGGGGG.',
-      '.......GGKGGGGGG',
-      '.......GGGGGGGGG',
-      '.......GGGGG....',
-      '.......GGGGGGG..',
-      'G.....GGGGG.....',
-      'G....GGGGGGGG...',
-      'GG..GGGGGGG.G...',
-      'GGGGGGGGGGG.....',
-      '.GGGGGGGGGG.....',
-      '..GGGGGGGG......',
-      '...GGGGGGG......',
-      '....GGG.GG......',
-      '....GG...G......',
-      '....G....G......',
-      '....GG...GG.....',
-    ],
-    colours: { G: '#7ee787', K: '#04121c' },
-  },
 }
 
-const props = withDefaults(defineProps<{ name: 'bee' | 'rex' | 'ember' | 'blaze', size?: number }>(), { size: 96 })
+const props = withDefaults(defineProps<{ name: 'bee' | 'ember' | 'blaze', size?: number }>(), { size: 96 })
 const pixels = computed(() => {
   const s = sprites[props.name]
   return s.rows.flatMap((row, y) => [...row].flatMap((c, x) =>
