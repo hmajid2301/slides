@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { a, b, fmt } from './laneValues'
 
 // Memory ↔ CPU, one click per instruction. Numbers hop between boxes.
 // 0 idle · 1 load a → Z0 · 2 load b → Z1 · 3 add · 4 store → dst
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 0 })
 const s = computed(() => props.step)
 
-const a = [1, 2, 3, 4, 5, 6, 7, 8]
-const b = [10, 20, 30, 40, 50, 60, 70, 80]
 const cell = 38
 const gap = 4
 const memX = 80
@@ -88,15 +87,15 @@ const outTok = (i: number) => s.value >= 4 ? at(x(memX, i), rows.dst) : at(x(reg
       <g v-for="i in 8" :key="`t${i}`">
         <g class="tok" :style="[bTok(i - 1), lag(i)]" :class="{ gone: s >= 3 }">
           <rect :width="cell" :height="cell" class="chipval b" />
-          <text :x="cell / 2" y="26" text-anchor="middle" class="num">{{ b[i - 1] }}</text>
+          <text :x="cell / 2" y="26" text-anchor="middle" class="num">{{ fmt(b[i - 1]) }}</text>
         </g>
         <g class="tok" :style="[aTok(i - 1), lag(i)]">
           <rect :width="cell" :height="cell" class="chipval" :class="s >= 3 ? 'sum' : 'a'" />
-          <text :x="cell / 2" y="26" text-anchor="middle" class="num">{{ s >= 3 ? a[i - 1] + b[i - 1] : a[i - 1] }}</text>
+          <text :x="cell / 2" y="26" text-anchor="middle" class="num">{{ fmt(s >= 3 ? a[i - 1] + b[i - 1] : a[i - 1]) }}</text>
         </g>
         <g v-if="s >= 3" class="tok" :style="[outTok(i - 1), lag(i)]">
           <rect :width="cell" :height="cell" class="chipval sum" />
-          <text :x="cell / 2" y="26" text-anchor="middle" class="num">{{ a[i - 1] + b[i - 1] }}</text>
+          <text :x="cell / 2" y="26" text-anchor="middle" class="num">{{ fmt(a[i - 1] + b[i - 1]) }}</text>
         </g>
       </g>
     </svg>
@@ -142,7 +141,7 @@ svg { width: 100%; height: auto; }
 .chipval.a { fill: var(--arc-blue); }
 .chipval.b { fill: #7ee787; }
 .chipval.sum { fill: var(--arc-yellow); }
-.num { font: 700 17px var(--arc-mono); fill: #04121c; }
+.num { font: 700 13px var(--arc-mono); fill: #04121c; }
 
 @keyframes blink { 50% { opacity: .35 } }
 @media (prefers-reduced-motion: reduce) { .tok { transition: none } .bus.on, .alu.hot, .asm.now .ptr { animation: none } }

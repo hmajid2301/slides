@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { a, fmt } from './laneValues'
 import { computed } from 'vue'
 
 // Camera dive into a CPU, one click per level:
@@ -56,7 +57,8 @@ const pipes = ['FMA', 'FMA', 'ADD', 'ADD']
 // Scene 4: register file, simplified to 8 lanes per register (real width varies by CPU).
 const rows = Array.from({ length: 8 }, (_, r) => r)
 const lanes = Array.from({ length: 8 }, (_, l) => l)
-const floats = ['1.5', '0.25', '3.0', '-2.0', '7.5', '0.1', '4.0', '9.9']
+// Same floats as Z0 on the next slides.
+const floats = a.map(fmt)
 
 const captions = [
   'My CPU, <b>lid on</b>',

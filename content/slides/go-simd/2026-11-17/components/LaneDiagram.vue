@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { a, b, fmt } from './laneValues'
 
 // Simplified: a register drawn with 8 float32 lanes (real width varies by CPU: 4, 8 or 16).
 // step 0: empty registers · 1: scalar (1 lane) · 2: load 8 lanes · 3: add all 8
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 0 })
 const s = computed(() => props.step)
 
-const a = [1, 2, 3, 4, 5, 6, 7, 8]
-const b = [10, 20, 30, 40, 50, 60, 70, 80]
 const cell = 72
 const gap = 8
 const x0 = 190
@@ -40,7 +39,7 @@ const tally = [
           :class="['fill', r === 2 ? 'sum' : r === 0 ? 'a' : 'b']"
           :style="{ transitionDelay: scalar ? '0ms' : `${i * 40}ms` }" />
         <text v-if="r < 2 ? loaded(i) : added(i)" :x="x + cell / 2" :y="row.y + 46"
-          text-anchor="middle" class="val">{{ r === 0 ? a[i] : r === 1 ? b[i] : a[i] + b[i] }}</text>
+          text-anchor="middle" class="val">{{ fmt(r === 0 ? a[i] : r === 1 ? b[i] : a[i] + b[i]) }}</text>
       </g>
     </g>
     <text :x="x0 + 4 * (cell + gap) - gap / 2" y="226" text-anchor="middle" class="op"
