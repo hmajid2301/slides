@@ -423,7 +423,7 @@ clicks: 3
 
 <!--
 - Go 1.27.0, mean of 5 runs, examples/bench-output.txt.
-- Scalar baseline: ~3.3 µs.
+- High-score table fills bottom-up. Scalar baseline: ~3.3 µs.
 - [click] Hand-written AVX2 assembly (8 lanes, the add_amd64.s file): ~10× faster.
 - [click] Go simd, no assembly; the runtime picked AVX-512, 16 lanes here. Same speed. New record. (Beyblade cameo: let it rip.)
 - [click] Why ~10× with 8 lanes: each load, add and store moves 8 floats (8×), and the loop counter, check and bounds checks are paid once per 8, not per float (~2×).
