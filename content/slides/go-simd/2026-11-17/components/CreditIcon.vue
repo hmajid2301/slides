@@ -3,7 +3,6 @@
 // No name = blank cell, for references that were text only (Mortal Kombat, Street Fighter).
 // Compact copies of the sprites in WeaponGet, MemoryWall (frog), WhipWall (roast) and PortalCake.
 import PixelSprite from './PixelSprite.vue'
-import stonks from '../images/stonks.jpg'
 
 defineProps<{ name?: string }>()
 
@@ -33,8 +32,7 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
 
 <template>
   <div class="credit-icon" aria-hidden="true">
-    <img v-if="name === 'stonks'" :src="stonks" alt="" width="48" height="36">
-    <PixelSprite v-else-if="name === 'pokemon'" name="blaze" :size="40" />
+    <PixelSprite v-if="name === 'pokemon'" name="blaze" :size="40" />
     <svg v-else-if="name && art[name]" :viewBox="`0 0 ${art[name].w} ${art[name].h}`" width="40" height="36" shape-rendering="crispEdges">
       <rect v-for="(p, i) in art[name].pixels" :key="i" :x="p.x" :y="p.y" width="1" height="1" :fill="p.fill" />
     </svg>
@@ -43,5 +41,4 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
 
 <style scoped>
 .credit-icon { display: inline-flex; width: 48px; height: 40px; align-items: center; justify-content: center; filter: drop-shadow(2px 2px 0 #04121c); }
-.credit-icon img { outline: 2px solid #04121c; object-fit: cover; }
 </style>

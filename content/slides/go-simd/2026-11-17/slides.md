@@ -416,8 +416,6 @@ clicks: 3
 <SpeedDash :go="$clicks >= 2" />
 </div>
 
-<GameCameo :show="$clicks === 2" :delay="1400" :hold="2800" :spots="[{ right: '0', top: '40px' }, { right: '0', bottom: '20px' }]"><StonksMeme /></GameCameo>
-
 <TripCost :on="$clicks >= 3" />
 
 
@@ -425,7 +423,7 @@ clicks: 3
 - Go 1.27.0, mean of 5 runs, examples/bench-output.txt.
 - Scalar baseline: ~3.3 µs.
 - [click] Hand-written AVX2 assembly (8 lanes, the add_amd64.s file): ~10× faster.
-- [click] Go simd, no assembly; the runtime picked AVX-512, 16 lanes here. Same speed. New record. (Stonks cameo.)
+- [click] Go simd, no assembly; the runtime picked AVX-512, 16 lanes here. Same speed. New record.
 - [click] Why ~10× with 8 lanes: each load, add and store moves 8 floats (8×), and the loop counter, check and bounds checks are paid once per 8, not per float (~2×).
 - 16 vs 8 lanes barely changes (308 vs 329 ns): next slide.
 - GODEBUG=simd=0 (emulated) ~10.7 µs: slower than scalar.
@@ -648,7 +646,6 @@ layout: default
 <div class="credits">
 <span><CreditIcon name="mario" /><b>Super Mario Bros.</b> the world</span>
 <span><CreditIcon name="megaman" /><b>Mega Man</b> weapon get</span>
-<span><CreditIcon name="stonks" /><b>Stonks</b> new record</span>
 <span><CreditIcon name="pokemon" /><b>Pokémon</b> evolution</span>
 <span><CreditIcon /><b>Mortal Kombat</b> finish him</span>
 <span><CreditIcon /><b>Street Fighter</b> fighter select</span>
