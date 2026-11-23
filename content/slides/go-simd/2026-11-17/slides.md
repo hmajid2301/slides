@@ -551,6 +551,8 @@ layout: default
 label: 'TRAPS'
 ---
 
+<TrapCard :show="$clicks >= 1" />
+
 ## When SIMD won't save you
 
 <div class="grid-2 traps" style="gap: 28px">
@@ -581,12 +583,13 @@ maps, `[]*T`, lists
 </div>
 
 <!--
-- You activated my trap card! SIMD wants: long, flat slices of numbers, same op on every element.
+- SIMD wants: long, flat slices of numbers, same op on every element.
 - [click] Lanes disagree on the if: run both paths, mask off half each time. You pay for both.
 - [click] Tail and setup cost more than the loop.
 - [click] Data isn't side by side: nothing to load as a chunk.
 - [click] Waiting on loads/stores (cache or RAM): wider lanes won't help.
 - Rule: profile, find the hot loop, benchmark both.
+- A faded trap card flips somewhere after the first click (Yu-Gi-Oh! cameo).
 -->
 
 ---

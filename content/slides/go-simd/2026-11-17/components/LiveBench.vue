@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useIsSlideActive } from '@slidev/client'
+import { useCameo } from './cameo'
 
 // Live `go test -bench` per GODEBUG=simd width, via the dev-only /__bench
 // middleware in vite.config.ts. Built decks have no endpoint, so they show the
@@ -58,6 +60,14 @@ const speedup = computed(() => {
   const v = results.value.find(r => r.name === 'simd')
   return s && v ? s.ns / v.ns : 0
 })
+// Portal cameo: shortly after the OFF result lands, a faded cake flashes in an empty corner.
+const active = useIsSlideActive()
+const cake = useCameo(() => active.value && width.value === '0' && speedup.value > 0 && !running.value, [
+  { top: '-118px', right: '0' },
+  { top: '-118px', right: '300px' },
+  { bottom: '-70px', right: '0' },
+  { bottom: '-70px', left: '0' },
+], 1200, 2600)
 const fmt = (ns: number) => ns >= 1000 ? `${(ns / 1000).toFixed(1)} µs` : `${Math.round(ns)} ns`
 </script>
 
@@ -82,9 +92,20 @@ const fmt = (ns: number) => ns >= 1000 ? `${(ns / 1000).toFixed(1)} µs` : `${Ma
       <p class="status" :class="{ live }">{{ note }}</p>
     </div>
 
-    <!-- Pokémon battle text box nod; Portal nod for the emulated result. -->
+    <!-- Portal nod for the emulated result: faded pixel cake cameo at a random spot. -->
+    <div v-if="cake.shown.value" class="cake" :style="cake.spot.value" aria-hidden="true">
+      <svg viewBox="0 0 12 12" width="64" height="64" shape-rendering="crispEdges">
+        <rect x="5" y="0" width="2" height="1" fill="#ffd84a" /><rect x="5" y="1" width="2" height="3" fill="#fff" />
+        <rect x="1" y="4" width="10" height="2" fill="#fff" /><rect x="1" y="6" width="10" height="2" fill="#5a2a14" />
+        <rect x="1" y="8" width="10" height="1" fill="#fff" /><rect x="1" y="9" width="10" height="2" fill="#5a2a14" />
+        <rect x="2" y="4" width="1" height="1" fill="#e8342a" /><rect x="8" y="4" width="1" height="1" fill="#e8342a" />
+        <rect x="0" y="11" width="12" height="1" fill="#04121c" />
+      </svg>
+      <span>the cake<br>is a lie</span>
+    </div>
+    <!-- Pokémon battle text box nod. -->
     <p class="verdict" :class="{ show: speedup > 0 }">
-      <template v-if="width === '0' && speedup > 0">The SIMD speed-up is a lie: <b class="bad">{{ (1 / speedup).toFixed(1) }}× slower</b></template>
+      <template v-if="width === '0' && speedup > 0">The speed-up is a lie: <b class="bad">{{ (1 / speedup).toFixed(1) }}× slower</b></template>
       <template v-else-if="speedup >= 1">It's super effective! <b>{{ speedup.toFixed(1) }}×</b> faster</template>
       <template v-else-if="speedup > 0">It's not very effective… <b class="bad">{{ (1 / speedup).toFixed(1) }}× slower</b></template>
       <template v-else>&nbsp;</template>
@@ -93,7 +114,7 @@ const fmt = (ns: number) => ns >= 1000 ? `${(ns / 1000).toFixed(1)} µs` : `${Ma
 </template>
 
 <style scoped>
-.live-bench { display: grid; gap: 18px; }
+.live-bench { position: relative; display: grid; gap: 18px; }
 .pads { display: flex; gap: 16px; }
 .pad {
   display: flex; flex-direction: column; align-items: center; min-width: 150px; padding: 10px 16px;
@@ -128,6 +149,10 @@ const fmt = (ns: number) => ns >= 1000 ? `${(ns / 1000).toFixed(1)} µs` : `${Ma
 .verdict b { color: #1d6fd0; }
 .verdict b.bad { color: #ce3262; }
 
+.cake { position: absolute; z-index: 0; display: flex; align-items: center; gap: 10px; pointer-events: none; animation: cameo 2.6s steps(1, end) both; }
+.cake svg { filter: drop-shadow(3px 3px 0 #04121c); }
+.cake span { font: 700 18px/1.3 var(--arc-pixel); letter-spacing: .08em; color: #ffd0e0; text-shadow: 2px 2px 0 #04121c; }
+@keyframes cameo { 0% { opacity: 0 } 6% { opacity: .5 } 94% { opacity: .5 } 100% { opacity: 0 } }
 @keyframes pop { from { opacity: 0 } }
 @keyframes blink { 50% { opacity: .3 } }
 @media (prefers-reduced-motion: reduce) { .bar i, .wait, .verdict::after { animation: none } }

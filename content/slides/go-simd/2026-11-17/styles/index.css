@@ -159,26 +159,7 @@ html, body, #app { background: var(--arc-bg); }
 .arcade .traps .cart { line-height: 1.35; }
 .arcade .traps .cart p { margin: 10px 0 4px; line-height: 1.4 !important; font-size: 26px; }
 .arcade .traps h3 { margin-bottom: 4px; }
-/* Yu-Gi-Oh nod: each trap is a face-up trap card. */
-.arcade .traps .cart { position: relative; }
-.arcade .traps .cart::after {
-  content: 'TRAP ↯'; position: absolute; top: -14px; right: 14px; padding: 2px 10px;
-  font: 700 18px var(--arc-pixel); letter-spacing: .12em; color: #fff;
-  background: #9c2f6e; outline: 3px solid #04121c; box-shadow: 3px 3px 0 #04121c;
-}
 .arcade .cart.pink { border-color: var(--arc-pink); background: #3a183066; }
-/* Face-down until clicked (overrides Slidev's v-click hide), then flips face-up. */
-.arcade .traps .cart { transition: transform 320ms steps(4, end); }
-.arcade .traps .cart.slidev-vclick-hidden {
-  opacity: 1 !important; pointer-events: none; transform: rotateY(180deg);
-  border-color: #c08a3e; background: #5c3417;
-}
-.arcade .traps .cart.slidev-vclick-hidden > * { visibility: hidden; }
-.arcade .traps .cart.slidev-vclick-hidden::after {
-  content: ''; inset: 10px; padding: 0;
-  background: repeating-conic-gradient(#7a4a22 0 25%, #8f5a2b 0 50%) 0 0 / 16px 16px;
-  outline: 3px solid #04121c; box-shadow: inset 0 0 0 6px #c08a3e;
-}
 .arcade .tag {
   display: inline-block;
   font: 500 18px var(--arc-pixel);
@@ -293,7 +274,6 @@ html, body, #app { background: var(--arc-bg); }
 @media (prefers-reduced-motion: reduce) {
   .arcade.cover .press-start, .arcade .glitch, .arcade .dialog::after,
   .arcade.section .intermission > * { animation: none; }
-  .arcade .traps .cart { transition: none; }
   .arcade .warp { display: none; }
   .slidev-vclick-target { transition-duration: 0ms !important; }
 }
