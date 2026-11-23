@@ -73,21 +73,23 @@ const slots = (chunks: number) => Array.from({ length: chunks }, (_, i) => {
 .alu { fill: var(--arc-yellow); stroke: #04121c; stroke-width: 2; }
 .chunk { opacity: 0; transition: opacity 120ms steps(2, end); }
 .run.on .chunk { opacity: 1; }
-.car { fill: #fff; opacity: .85; animation: traffic 900ms linear infinite; }
+.car { fill: #fff; opacity: .5; animation: traffic 900ms linear infinite; }
 @keyframes traffic { to { transform: translateX(60px) } }
 .skin { fill: #7ee787; stroke: #04121c; stroke-width: .5; }
 .eye { fill: #04121c; }
 /* Waits beside each add, then hops to the next one; slots are 150 px apart. */
-.frog { transform: translate(var(--fx), var(--fy)); animation: hop 4s steps(1, end) infinite; }
+/* Frogger cameo: one faded crossing ~1.5 s after the click, then gone. */
+.frog { opacity: 0; transform: translate(var(--fx), var(--fy)); animation: hop 4s steps(1, end) 1.5s both; }
 @keyframes hop {
-  0% { transform: translate(var(--fx), var(--fy)) }
+  0% { opacity: .55; transform: translate(var(--fx), var(--fy)) }
   20% { transform: translate(calc(var(--fx) + 70px), calc(var(--fy) - 14px)) }
   24% { transform: translate(calc(var(--fx) + 150px), var(--fy)) }
   45% { transform: translate(calc(var(--fx) + 220px), calc(var(--fy) - 14px)) }
   49% { transform: translate(calc(var(--fx) + 300px), var(--fy)) }
   70% { transform: translate(calc(var(--fx) + 370px), calc(var(--fy) - 14px)) }
   74% { transform: translate(calc(var(--fx) + 450px), var(--fy)) }
-  96% { transform: translate(calc(var(--fx) + 450px), var(--fy)) }
+  96% { opacity: .55; transform: translate(calc(var(--fx) + 450px), var(--fy)) }
+  100% { opacity: 0; transform: translate(calc(var(--fx) + 450px), var(--fy)) }
 }
 .ns { font: 700 24px var(--arc-pixel); fill: #fff; }
 .caption { font: 700 26px var(--arc-pixel); fill: #fff; opacity: 0; letter-spacing: .06em; }

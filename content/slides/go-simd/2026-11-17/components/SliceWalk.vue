@@ -55,7 +55,8 @@ const label = computed(() => [
 @keyframes drop { from { transform: translateY(-60px) } }
 @keyframes clear { 0%, 50% { fill: #fff } 25%, 75% { fill: var(--arc-yellow) } }
 .line-pop { font: 700 24px var(--arc-pixel); fill: #fff; stroke: #04121c; stroke-width: 6; paint-order: stroke; letter-spacing: .1em; animation: pop 700ms steps(7, end) both; }
-@keyframes pop { 0% { opacity: 0; transform: translateY(12px) } 20% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0; transform: translateY(-16px) } }
+/* Tetris cameo: faded. */
+@keyframes pop { 0% { opacity: 0; transform: translateY(12px) } 20% { opacity: .5 } 80% { opacity: .5 } 100% { opacity: 0; transform: translateY(-16px) } }
 @media (prefers-reduced-motion: reduce) { .cell.now, .cell.done, .cell.pad, .line-pop { animation: none } .line-pop { display: none } }
 .cell.pad { fill: none; stroke: var(--arc-hud); stroke-dasharray: 6 4; }
 .idx { font: 600 18px var(--arc-mono); fill: var(--arc-ink); pointer-events: none; }

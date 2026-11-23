@@ -239,7 +239,7 @@ heal: true
   <span class="combo-badge">import "simd"</span>
 </PowerCrate>
 
-<WeaponGet :on="$clicks >= 1" />
+<GameCameo :show="$clicks >= 1" :delay="900" :hold="2600" :spots="[{ left: '60px', bottom: '40px' }, { right: '60px', bottom: '40px' }, { right: '60px', top: '20px' }]"><WeaponGet on /></GameCameo>
 
 <!--
 - Go 1.27 adds portable simd.
@@ -295,7 +295,7 @@ func AddSIMD(dst, a, b []float32) {
 
 </div>
 
-<EvolveLizard :step="$clicks" />
+<GameCameo :show="$clicks >= 1" :delay="600" :hold="3400" :spots="[{ right: '0', bottom: '40px' }, { right: '0', top: '0' }]"><EvolveLizard :step="1" /></GameCameo>
 
 <!--
 - Start: our scalar loop.
@@ -403,12 +403,10 @@ label: 'HIGH SCORES'
 
 <p>4,096 floats · Ryzen 9 7950X3D</p>
 
-<div style="width: 350px; margin: 20px auto 0">
-<WhipWall />
-</div>
+<GameCameo :delay="2600" :hold="2800" :spots="[{ left: '0', bottom: '30px' }, { right: '0', bottom: '30px' }, { right: '0', top: '20px' }]"><div style="width: 350px"><WhipWall /></div></GameCameo>
 
 <!--
-- Castlevania nod: whip the wall, find the hidden roast.
+- Castlevania cameo a moment later: whip the wall, find the hidden roast.
 - Now find the reward in the benchmark numbers.
 -->
 

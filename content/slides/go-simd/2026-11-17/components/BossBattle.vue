@@ -80,8 +80,10 @@ const caption = computed(() => [
 .finish {
   position: absolute; left: 50%; top: 4%; transform: translateX(-50%) rotate(-3deg); white-space: nowrap;
   font: 700 64px var(--arc-pixel); color: #ff5c78; text-shadow: 5px 5px 0 #04121c;
-  animation: pop 300ms steps(3, end) 900ms both;
+  opacity: 0; animation: cameo 1.6s steps(1, end) 900ms both;
 }
+/* Mortal Kombat cameo: faded, gone after a moment. */
+@keyframes cameo { 0% { opacity: .5 } 100% { opacity: 0 } }
 .caption { margin: 0; text-align: center; font: 500 28px var(--arc-mono); }
 .caption :deep(b) { color: var(--arc-yellow); }
 

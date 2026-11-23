@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useIsSlideActive } from '@slidev/client'
-import { useCameo } from './cameo'
+import { useCameo } from './useCameo'
 
 // Live `go test -bench` per GODEBUG=simd width, via the dev-only /__bench
 // middleware in vite.config.ts. Built decks have no endpoint, so they show the

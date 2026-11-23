@@ -3,7 +3,7 @@
 // true, a faded face-down card pops up somewhere empty, flips with "You've activated my trap card!",
 // then disappears.
 import { useIsSlideActive } from '@slidev/client'
-import { useCameo } from './cameo'
+import { useCameo } from './useCameo'
 
 const props = defineProps<{ show?: boolean }>()
 const active = useIsSlideActive()

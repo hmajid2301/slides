@@ -2,6 +2,7 @@
 import PixelSprite from './PixelSprite.vue'
 
 // Pokémon-style evolution nod (original sprites): scalar lizard evolves at step 1.
+// Used as a background <Cameo>, so it sizes itself and is positioned by the wrapper.
 defineProps<{ step: number }>()
 </script>
 
@@ -21,7 +22,7 @@ defineProps<{ step: number }>()
 
 <style scoped>
 .evolve-lizard {
-  position: absolute; right: 0; bottom: 44px; z-index: 3; width: 300px;
+  width: 300px;
   display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
 }
 .stage { position: relative; width: 170px; height: 170px; }
