@@ -38,7 +38,6 @@ const libs = ['{ } json', '# hash', 'zip', '[0.1 0.7…] vectors', '▦ images']
       <div class="layer libs" :class="{ on: s >= 2 }">
         <span v-for="l in libs" :key="l" class="lib">{{ l }}</span>
       </div>
-      <div class="layer rt" :class="{ on: s >= 2 }">Go runtime · stdlib · GC</div>
     </div>
   </div>
 </template>
@@ -65,7 +64,6 @@ const libs = ['{ } json', '# hash', 'zip', '[0.1 0.7…] vectors', '▦ images']
 .stack { display: grid; gap: 8px; margin-top: 8px; width: 900px; margin-left: auto; margin-right: auto; }
 .layer { position: relative; padding: 10px 16px; text-align: center; font: 700 22px var(--arc-pixel); letter-spacing: .08em; color: #fff; background: #0b1b2b; outline: 4px solid #04121c; box-shadow: 6px 6px 0 #04121c; }
 .libs { display: flex; justify-content: center; gap: 14px; opacity: .3; transition: opacity 200ms steps(2, end); }
-.rt { opacity: .3; transition: opacity 200ms steps(2, end); }
 .layer.on { opacity: 1; outline-color: var(--arc-yellow); }
 .lib { font: 600 20px var(--arc-mono); color: #04121c; background: var(--arc-yellow); padding: 2px 10px; outline: 3px solid #04121c; }
 .you.glow { outline-color: #7ee787; animation: glow 400ms steps(2, jump-none) 4; }
