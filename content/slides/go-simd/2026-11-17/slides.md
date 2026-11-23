@@ -495,18 +495,19 @@ layout: default
 
 ---
 layout: default
-clicks: 3
+clicks: 1
 ---
 
-## Same lanes, different jobs
+## Real-life use cases
 
-<SIMDUseCases :step="$clicks" />
+<SIMDUseCases :play="$clicks >= 1" />
 
 <!--
 - Three quick examples; sketches, not instruction counts or measured speedups.
-- [click] Dot product: lane-wise multiply, then combine the products. Vector-search scores.
-- [click] Matrix × vertex positions: rotate the little ship. CPU-side graphics example, not a GPU claim.
-- [click] Image processing: add brightness across pixel values. Real code must handle range limits.
+- [click] All three play in turn, ~2.5 s apart:
+- Dot product: lane-wise multiply, then combine the products. Vector-search scores.
+- Matrix × vertex positions: rotate the little ship. CPU-side graphics example, not a GPU claim.
+- Image processing: add brightness across pixel values. Real code must handle range limits.
 - If asked: Go 1.27 portable simd has no ReduceSum; combine lanes explicitly or use a suitable implementation.
 -->
 

@@ -1,6 +1,18 @@
 <script setup lang="ts">
 // Illustrative operations, not instruction counts or a performance model.
-const props = withDefaults(defineProps<{ step?: number }>(), { step: 0 })
+// One click (`play`) reveals the three cases one after another, ~2.5 s apart.
+import { onUnmounted, ref, watch } from 'vue'
+
+const props = withDefaults(defineProps<{ play?: boolean }>(), { play: false })
+const step = ref(0)
+let timers: ReturnType<typeof setTimeout>[] = []
+const clear = () => { timers.forEach(clearTimeout); timers = [] }
+watch(() => props.play, on => {
+  clear()
+  step.value = 0
+  if (on) [1, 2, 3].forEach((n, i) => timers.push(setTimeout(() => { step.value = n }, i * 2500)))
+}, { immediate: true })
+onUnmounted(clear)
 const a = [1, 2, 3, 4]
 const b = [2, 3, 4, 5]
 const products = a.map((value, i) => value * b[i])
@@ -18,7 +30,7 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
 
 <template>
   <ul class="use-cases">
-    <li :class="{ 'is-on': props.step >= 1 }">
+    <li :class="{ 'is-on': step >= 1 }">
       <div class="case-label">
         <span class="case-title">Dot products</span>
         <span class="case-domain">Vector search · multiply, then sum</span>
@@ -32,7 +44,7 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
           <text :x="41 + i * 46" y="100" class="number">{{ b[i] }}</text>
         </g>
         <path d="M218 60H260L248 49M260 60L248 71" class="arrow" />
-        <g v-if="props.step >= 1" class="products">
+        <g v-if="step >= 1" class="products">
           <g v-for="(value, i) in products" :key="i">
             <rect :x="282 + i * 46" y="42" width="38" height="36" class="cell product" />
             <text :x="301 + i * 46" y="67" class="number dark">{{ value }}</text>
@@ -40,7 +52,7 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
           </g>
           <text x="368" y="25" class="caption">lane products</text>
         </g>
-        <g v-if="props.step >= 1" class="score">
+        <g v-if="step >= 1" class="score">
           <path d="M479 60H508L496 49M508 60L496 71" class="arrow" />
           <text x="552" y="76" class="total">{{ score }}</text>
           <text x="552" y="103" class="caption">SUM</text>
@@ -48,7 +60,7 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
       </svg>
     </li>
 
-    <li :class="{ 'is-on': props.step >= 2 }">
+    <li :class="{ 'is-on': step >= 2 }">
       <div class="case-label">
         <span class="case-title">Matrix multiplication</span>
         <span class="case-domain">Graphics · transform vertex positions</span>
@@ -67,12 +79,12 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
         <path d="M280 60H328L316 49M328 60L316 71" class="arrow" />
         <g transform="translate(405 60)">
           <polygon :points="ship" class="ghost" />
-          <g v-if="props.step >= 2" class="turn">
+          <g v-if="step >= 2" class="turn">
             <polygon :points="ship" class="ship transformed" />
             <circle v-for="(point, i) in [[-32, -20], [-32, 20], [36, 0], [-12, 0]]" :key="i" :cx="point[0]" :cy="point[1]" r="3" class="vertex" />
           </g>
         </g>
-        <g v-if="props.step >= 2" class="graphics-result">
+        <g v-if="step >= 2" class="graphics-result">
           <text x="520" y="55" class="result">¼ TURN</text>
           <text x="520" y="81" class="caption">same transform</text>
           <text x="520" y="101" class="caption">across vertices</text>
@@ -80,7 +92,7 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
       </svg>
     </li>
 
-    <li :class="{ 'is-on': props.step >= 3 }">
+    <li :class="{ 'is-on': step >= 3 }">
       <div class="case-label">
         <span class="case-title">Pixel arithmetic</span>
         <span class="case-domain">Image processing · brighten pixels</span>
@@ -92,11 +104,11 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
         <text x="102" y="117" class="caption">before</text>
         <text x="235" y="35" class="result">+40</text>
         <path d="M190 60H280L268 49M280 60L268 71" class="arrow" />
-        <g :class="{ brighten: props.step >= 3 }">
-          <rect v-for="(pixel, i) in sprite" :key="i" :x="320 + pixel.x * 14" :y="22 + pixel.y * 14" width="14" height="14" :fill="grey(pixel.value + (props.step >= 3 ? 40 : 0))" />
+        <g :class="{ brighten: step >= 3 }">
+          <rect v-for="(pixel, i) in sprite" :key="i" :x="320 + pixel.x * 14" :y="22 + pixel.y * 14" width="14" height="14" :fill="grey(pixel.value + (step >= 3 ? 40 : 0))" />
         </g>
         <text x="376" y="117" class="caption">after</text>
-        <g v-if="props.step >= 3" class="pixel-result">
+        <g v-if="step >= 3" class="pixel-result">
           <text x="523" y="50" class="result">0 → 40</text>
           <text x="523" y="80" class="result">180 → 220</text>
           <text x="523" y="105" class="caption">same op per pixel</text>
