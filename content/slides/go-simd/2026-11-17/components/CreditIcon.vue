@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Small icon per credit on the "Special thanks" slide: the sprite each reference used in the deck.
 // No name = blank cell, for references that were text only (Mortal Kombat, Street Fighter).
-// Compact copies of the sprites in WeaponGet, MemoryWall (frog), WhipWall (roast) and LiveBench (cake).
+// Compact copies of the sprites in WeaponGet, MemoryWall (frog), WhipWall (roast) and PortalCake.
 import PixelSprite from './PixelSprite.vue'
 import stonks from '../images/stonks.jpg'
 

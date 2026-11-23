@@ -482,21 +482,6 @@ liveOnly: true
 
 ---
 layout: default
----
-
-## Live: pick a width
-
-<LiveBench />
-
-<!--
-- Needs `pnpm dev` (runs go test in examples/ with Go 1.27). Static build replays recorded numbers.
-- Click 512, then 256, 128, OFF. ~1 s each.
-- OFF: emulated, slower than scalar: the speed-up is a lie. Never ship that without testing.
-- If live fails, the status line says REPLAY: just keep talking.
--->
-
----
-layout: default
 clicks: 1
 ---
 
@@ -588,6 +573,7 @@ layout: default
 <ul>
 <li v-click><strong>Experiment</strong>: the API can change</li>
 <li v-click>Test every width: <code>GODEBUG=simd=…</code></li>
+<li v-click><code>simd=0</code> is slower than scalar</li>
 <li v-click>Vectors in locals, not structs</li>
 <li v-click>Never hard-code 8: use <code>Len()</code></li>
 <li v-click>Benchmark first</li>
@@ -595,12 +581,14 @@ layout: default
 <SavePoint />
 </div>
 
+<GameCameo :show="$clicks >= 3" :delay="900" :hold="2600" :spots="[{ left: '0', bottom: '20px' }, { right: '0', bottom: '20px' }, { right: '0', top: '0' }]"><PortalCake /></GameCameo>
+
 <!--
 - [click] Build with GOEXPERIMENT=simd. [click] simd=0|128|256|512.
+- [click] simd=0 is emulated: ~3× slower than scalar. The speed-up is a lie (cake cameo).
 - [click] Structs/arrays of vectors spill to memory → slow.
 - [click] Len() varies by machine. [click] Load/store-bound loops won't speed up.
 - No horizontal sum (ReduceSum) in portable simd yet.
-- simd=0 forces emulation: run tests there too.
 -->
 
 ---
