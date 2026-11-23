@@ -416,6 +416,8 @@ clicks: 3
 <SpeedDash :go="$clicks >= 2" />
 </div>
 
+<GameCameo :show="$clicks === 2" :delay="1400" :hold="2800" :spots="[{ right: '0', top: '40px' }, { right: '0', bottom: '20px' }]"><BeybladeSpin /></GameCameo>
+
 <TripCost :on="$clicks >= 3" />
 
 
@@ -423,7 +425,7 @@ clicks: 3
 - Go 1.27.0, mean of 5 runs, examples/bench-output.txt.
 - Scalar baseline: ~3.3 µs.
 - [click] Hand-written AVX2 assembly (8 lanes, the add_amd64.s file): ~10× faster.
-- [click] Go simd, no assembly; the runtime picked AVX-512, 16 lanes here. Same speed. New record.
+- [click] Go simd, no assembly; the runtime picked AVX-512, 16 lanes here. Same speed. New record. (Beyblade cameo: let it rip.)
 - [click] Why ~10× with 8 lanes: each load, add and store moves 8 floats (8×), and the loop counter, check and bounds checks are paid once per 8, not per float (~2×).
 - 16 vs 8 lanes barely changes (308 vs 329 ns): next slide.
 - GODEBUG=simd=0 (emulated) ~10.7 µs: slower than scalar.
@@ -651,6 +653,7 @@ layout: default
 <span><CreditIcon name="castlevania" /><b>Castlevania</b> wall roast</span>
 <span><CreditIcon name="frogger" /><b>Frogger</b> cache traffic</span>
 <span><CreditIcon name="portal" /><b>Portal</b> the speed-up is a lie</span>
+<span><CreditIcon name="beyblade" /><b>Beyblade</b> let it rip</span>
 <span><CreditIcon name="yugioh" /><b>Yu-Gi-Oh!</b> trap cards</span>
 </div>
 
