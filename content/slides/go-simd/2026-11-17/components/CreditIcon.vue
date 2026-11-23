@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Small icon per credit on the "Special thanks" slide: the sprite each reference used in the deck.
-// No name = blank cell, for references that were text only (Mortal Kombat, Street Fighter).
-// Compact copies of the sprites in WeaponGet, MemoryWall (frog), WhipWall (roast) and PortalCake.
+// Compact copies of the sprites in WeaponGet, MemoryWall (frog), WhipWall (roast), PortalCake and NinjaHood.
+import NinjaHood from './NinjaHood.vue'
 import PixelSprite from './PixelSprite.vue'
 
 defineProps<{ name?: string }>()
@@ -33,6 +33,7 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
 <template>
   <div class="credit-icon" aria-hidden="true">
     <PixelSprite v-if="name === 'pokemon'" name="blaze" :size="40" />
+    <NinjaHood v-else-if="name === 'mortalkombat'" :size="36" />
     <svg v-else-if="name && art[name]" :viewBox="`0 0 ${art[name].w} ${art[name].h}`" width="40" height="36" shape-rendering="crispEdges">
       <rect v-for="(p, i) in art[name].pixels" :key="i" :x="p.x" :y="p.y" width="1" height="1" :fill="p.fill" />
     </svg>

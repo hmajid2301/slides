@@ -647,8 +647,7 @@ layout: default
 <span><CreditIcon name="mario" /><b>Super Mario Bros.</b> the world</span>
 <span><CreditIcon name="megaman" /><b>Mega Man</b> weapon get</span>
 <span><CreditIcon name="pokemon" /><b>Pokémon</b> evolution</span>
-<span><CreditIcon /><b>Mortal Kombat</b> finish him</span>
-<span><CreditIcon /><b>Street Fighter</b> fighter select</span>
+<span><CreditIcon name="mortalkombat" /><b>Mortal Kombat</b> finish him</span>
 <span><CreditIcon name="castlevania" /><b>Castlevania</b> wall roast</span>
 <span><CreditIcon name="frogger" /><b>Frogger</b> cache traffic</span>
 <span><CreditIcon name="portal" /><b>Portal</b> the speed-up is a lie</span>

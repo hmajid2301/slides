@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import NinjaHood from './NinjaHood.vue'
 import PixelGopher from './PixelGopher.vue'
 import PixelSprite from './PixelSprite.vue'
 
@@ -39,7 +40,7 @@ const caption = computed(() => [
         <span class="name">ASSEMBLY BEE</span>
       </div>
 
-      <div v-if="step === 2" class="finish">FINISH HIM!</div>
+      <div v-if="step === 2" class="finish"><NinjaHood :size="64" />FINISH HIM!</div>
       <div v-if="dead" class="ko">K.O.</div>
     </div>
     <!-- eslint-disable-next-line vue/no-v-html -->
@@ -79,6 +80,7 @@ const caption = computed(() => [
 }
 .finish {
   position: absolute; left: 50%; top: 4%; transform: translateX(-50%) rotate(-3deg); white-space: nowrap;
+  display: flex; align-items: center; gap: 18px;
   font: 700 64px var(--arc-pixel); color: #ff5c78; text-shadow: 5px 5px 0 #04121c;
   opacity: 0; animation: cameo 1.6s steps(1, end) 900ms both;
 }
