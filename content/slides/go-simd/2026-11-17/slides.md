@@ -667,6 +667,31 @@ liveOnly: true
 -->
 
 ---
+layout: default
+label: 'CREDITS'
+---
+
+## Special thanks
+
+<div class="credits">
+<span><b>Super Mario Bros.</b> the world</span>
+<span><b>Mega Man</b> weapon get</span>
+<span><b>Pokémon</b> evolution</span>
+<span><b>Tetris</b> line clear</span>
+<span><b>Mortal Kombat</b> finish him</span>
+<span><b>Street Fighter</b> fighter select</span>
+<span><b>Castlevania</b> wall roast</span>
+<span><b>Frogger</b> cache traffic</span>
+<span><b>Portal</b> the speed-up is a lie</span>
+<span><b>Space Invaders</b> pixel maths</span>
+<span><b>Yu-Gi-Oh!</b> trap cards</span>
+</div>
+
+<!--
+- How many did you spot?
+-->
+
+---
 layout: statement
 label: 'CONTINUE?'
 ---
