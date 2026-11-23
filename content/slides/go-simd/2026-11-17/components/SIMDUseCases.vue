@@ -18,13 +18,8 @@ const b = [2, 3, 4, 5]
 const products = a.map((value, i) => value * b[i])
 const score = products.reduce((sum, value) => sum + value, 0)
 const ship = '-32,-20 -32,20 36,0 -12,0'
-const sprite = [
-  '.##..##.',
-  '########',
-  '##.##.##',
-  '.######.',
-  '..#..#..',
-].flatMap((row, y) => [...row].map((pixel, x) => ({ x, y, value: pixel === '#' ? 180 : 0 })))
+// Plain 8×5 greyscale image (diagonal stripes), pixel values 0…180.
+const sprite = Array.from({ length: 5 }, (_, y) => Array.from({ length: 8 }, (_, x) => ({ x, y, value: Math.round(((x + y) % 7) * 30) }))).flat()
 const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
 </script>
 
@@ -97,7 +92,7 @@ const grey = (value: number) => `rgb(${value}, ${value}, ${value})`
         <span class="case-title">Pixel arithmetic</span>
         <span class="case-domain">Image processing · brighten pixels</span>
       </div>
-      <svg class="mini" viewBox="0 0 600 120" shape-rendering="crispEdges" role="img" aria-label="The same pixel invader before and after adding 40 to every pixel's brightness: 0 becomes 40 and 180 becomes 220">
+      <svg class="mini" viewBox="0 0 600 120" shape-rendering="crispEdges" role="img" aria-label="The same small image before and after adding 40 to every pixel's brightness: 0 becomes 40 and 180 becomes 220">
         <g v-for="(pixel, i) in sprite" :key="i">
           <rect :x="46 + pixel.x * 14" :y="22 + pixel.y * 14" width="14" height="14" :fill="grey(pixel.value)" />
         </g>
