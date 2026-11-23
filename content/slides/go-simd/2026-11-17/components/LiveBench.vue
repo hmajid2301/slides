@@ -41,12 +41,12 @@ async function run(simd: string) {
     if (!res.ok || !body.results?.length) throw new Error(body.error ?? `HTTP ${res.status}`)
     results.value = body.results
     live.value = true
-    note.value = `LIVE · ${body.cpu ?? 'this machine'}`
+    note.value = 'LIVE · this machine'
   }
   catch {
     results.value = recorded[simd]
     live.value = false
-    note.value = 'REPLAY · recorded on Ryzen 9 7950X3D'
+    note.value = 'REPLAY · recorded run'
   }
   finally {
     running.value = false

@@ -107,16 +107,16 @@ clicks: 4
 <ChipZoom :step="$clicks" />
 
 <!--
-- Top-down view, not to scale. Roughly my Ryzen 9 7950X3D.
+- Top-down view of a desktop CPU, not to scale.
 - [click] Lid off: 2 chiplets × 8 cores + I/O die.
 - [click] One chiplet: 8 cores share a big L3.
 - [click] One core: integer side, vector side. Float maths lives in the vector unit.
-- [click] Registers: 32 × 512-bit. Each one holds 16 floats.
+- [click] Registers: Z0, Z1, … each holds a row of floats side by side.
 -->
 
 ---
 layout: default
-clicks: 4
+clicks: 3
 ---
 
 ## Registers have lanes
@@ -125,11 +125,10 @@ clicks: 4
 
 <!--
 - Register = tiny storage slot the CPU does maths in.
-- Z0 from the last slide. Its lower half has its own name: Y0.
-- [click] Zoom into Y0: 8 lanes, easier to see than 16.
-- [click] Scalar: ADDSS uses one float slot. Rest sits idle. 8 pairs = 8 adds.
-- [click] Wide registers: 256 bits = 8 float32 "lanes".
-- [click] One VADDPS adds all eight pairs at once. 8 → 1. That's SIMD.
+- Drawn with 8 lanes; real registers have 4, 8 or 16 depending on the CPU.
+- [click] Normal add uses one slot. Rest sits idle. 8 pairs = 8 adds.
+- [click] Load 8 floats into each register: one "lane" each.
+- [click] One SIMD add does all eight pairs at once. 8 → 1. That's SIMD.
 -->
 
 ---
@@ -180,10 +179,10 @@ clicks: 4
 
 <!--
 - Hard mode: talking to the CPU yourself.
-- Assembly = the CPU's own instructions. Simplified; real file is ~30 lines.
+- Assembly = the CPU's own instructions. Simplified names; real file (add_amd64.s) is ~30 lines.
 - "Step" = one instruction; real timing is messier.
-- [click] Load: 8 numbers memory → register Y0.
-- [click] Load b into Y1.
+- [click] Load: 8 numbers memory → register Z0.
+- [click] Load b into Z1.
 - [click] One add, eight sums. This is the whole point.
 - [click] Store back. 4 instructions for 8 floats.
 -->
@@ -369,7 +368,7 @@ clicks: 2
 
 <!--
 - The compiler copies any function that uses simd types, once per width.
-- [click] Runtime checks the CPU once at startup. My Ryzen: AVX-512, 16 lanes. Calls go straight to that copy; no per-call check.
+- [click] Runtime checks the CPU once at startup and picks the widest copy. Calls go straight to it; no per-call check.
 - [click] GODEBUG=simd=0|128|256|512 overrides; handy for testing other widths. Verified: probe prints 4/4/8/16.
 - The @simd suffix shows up in profiles and stack traces.
 -->
@@ -393,7 +392,7 @@ level: 4
 
 # High scores
 
-<p>4,096 floats · Ryzen 9 7950X3D</p>
+<p>Adding 4,096 floats</p>
 
 <GameCameo :delay="2600" :hold="2800" :spots="[{ left: '0', bottom: '30px' }, { right: '0', bottom: '30px' }, { right: '0', top: '20px' }]"><div style="width: 350px"><WhipWall /></div></GameCameo>
 
@@ -447,7 +446,6 @@ clicks: 3
 - [click] 16 lanes: half the adds, same bytes to move. 329 → 308 ns.
 - [click] The vector unit sits idle waiting on data. Load/store-bound, not maths-bound.
 - 3 × 16 KB = 48 KB: misses L1 (32 KB), fits L2. Not RAM: cache bandwidth.
-- Zen 4: 512-bit ops run on 256-bit units; L1 does 2×256-bit loads + 1 store per cycle.
 - Diagram is schematic, not to scale.
 -->
 
