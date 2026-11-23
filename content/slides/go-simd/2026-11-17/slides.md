@@ -361,26 +361,24 @@ GOEXPERIMENT=simd go build ./...
 
 ---
 layout: default
-clicks: 3
+clicks: 2
 ---
 
 ## Choose your fighter
 
 <CharacterSelect :step="$clicks" />
 
-<p class="muted" style="font-size: 22px; margin-top: 22px">
-<span v-if="$clicks < 2">&nbsp;</span>
-<span v-else-if="$clicks < 3">Startup: the CPU picks</span>
-<span v-else><code>GODEBUG=simd=256</code> overrides</span>
+<p class="hint-box" style="margin: 30px auto 0; width: fit-content">
+<span v-if="$clicks === 0">One function → <b>4 builds</b>, one per vector width</span>
+<span v-else-if="$clicks === 1">At startup the CPU picks the <b>widest it supports</b></span>
+<span v-else><code>GODEBUG=simd=256</code> picks one <b>for you</b></span>
 </p>
 
 <!--
-- One function in, four out: the compiler copies any function that mentions simd types, once per width.
-- My Ryzen picks AVX-512, 16 lanes. GODEBUG is handy for testing other widths.
-- Suffix shows up in profiles and stack traces.
-- [click] The Go runtime checks the CPU at startup...
-- [click] ...and picks the best. Calls between copies are direct; no per-call dispatch.
-- [click] GODEBUG=simd=0|128|256|512 overrides. Verified: probe prints 4/4/8/16.
+- The compiler copies any function that uses simd types, once per width.
+- [click] Runtime checks the CPU once at startup. My Ryzen: AVX-512, 16 lanes. Calls go straight to that copy; no per-call check.
+- [click] GODEBUG=simd=0|128|256|512 overrides; handy for testing other widths. Verified: probe prints 4/4/8/16.
+- The @simd suffix shows up in profiles and stack traces.
 -->
 
 ---
