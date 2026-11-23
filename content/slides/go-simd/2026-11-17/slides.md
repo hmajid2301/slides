@@ -473,10 +473,10 @@ label: 'KITCHEN'
 <ChefBelt :step="$clicks" />
 
 <!--
-- Chef = the add. Fridge = cache. Walking = loads/stores.
-- Watch the chef: almost all the time is walking, chopping is a blink.
-- One chop, all the carrots: that's SIMD. Single Instruction, Multiple Data.
-- [click] New knife chops 16 at once, but he still carries 8 per trip: two walks per chop.
+- Chef = the add. Fridge = cache. Grabbing tomatoes = loads/stores.
+- Watch the chef: almost all the time is grabbing, chopping is a blink.
+- One chop, all the tomatoes: that's SIMD. Single Instruction, Multiple Data.
+- [click] Go simd: 16 per trip, one chop. But grabbing 16 takes twice as long: same bytes.
 - Bars: chopping got cheaper, walking didn't. 329 → 308 ns.
 - The maths was never the slow part.
 -->
