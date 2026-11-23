@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 // Analogy for "16 lanes ≈ 8 lanes": the chef (the add) chops a whole board in one go, but every
-// tomato has to be grabbed from the fridge (cache) one at a time. Go simd carries 16 per trip,
+// tomato has to be grabbed from the fridge (cache) one at a time, and put back one at a time (store). Go simd carries 16 per trip,
 // yet grabbing 16 takes twice as long as grabbing 8: same bytes, same load bandwidth.
 // Clicks: 0 knife ×8 (AVX2 asm) · 1 knife ×16 (Go simd on AVX-512).
 // Animation timings are schematic; the bars use the benchmark numbers (329 vs 308 ns).
@@ -30,23 +30,31 @@ onMounted(() => {
 onUnmounted(() => clearInterval(timer))
 watch(wide, () => { t0 = performance.now(); t.value = 0 })
 
+// One loop = load (grab one at a time) → walk → chop → carry back → store (put away one at a time).
 const scene = computed(() => {
   const b = batch.value
   const grab = b * GRAB
-  let s = still.value ? grab + WALK + CHOP * 0.9 : t.value % (grab + 2 * WALK + CHOP)
+  const base = { flip: false, held: 0, heldSliced: false, count: '', board: 0, sliced: false, hop: 0, slam: '' }
+  let s = still.value ? grab + WALK + CHOP * 0.9 : t.value % (2 * grab + 2 * WALK + CHOP)
   const tick = Math.floor(t.value * 12) % 2
-  if (s < grab)
-    return { x: FRIDGE, flip: true, held: Math.min(b, Math.floor(s / GRAB) + 1), grabbing: true, board: 0, sliced: false, hop: 0, slam: '' }
+  if (s < grab) {
+    const n = Math.min(b, Math.floor(s / GRAB) + 1)
+    return { ...base, x: FRIDGE, flip: true, held: n, count: `load ${n}/${b}` }
+  }
   s -= grab
   if (s < WALK)
-    return { x: FRIDGE + (BOARD - FRIDGE) * s / WALK, flip: false, held: b, grabbing: false, board: 0, sliced: false, hop: tick * -4, slam: '' }
+    return { ...base, x: FRIDGE + (BOARD - FRIDGE) * s / WALK, held: b, hop: tick * -4 }
   s -= WALK
   if (s < CHOP) {
     const down = s > CHOP * 0.4
-    return { x: BOARD, flip: false, held: 0, grabbing: false, board: b, sliced: down, hop: down ? 0 : -5, slam: down ? 'down' : 'up' }
+    return { ...base, x: BOARD, board: b, sliced: down, hop: down ? 0 : -5, slam: down ? 'down' : 'up' }
   }
   s -= CHOP
-  return { x: BOARD - (BOARD - FRIDGE) * s / WALK, flip: true, held: 0, grabbing: false, board: b, sliced: true, hop: tick * -4, slam: '' }
+  if (s < WALK)
+    return { ...base, x: BOARD - (BOARD - FRIDGE) * s / WALK, flip: true, held: b, heldSliced: true, hop: tick * -4 }
+  s -= WALK
+  const put = Math.min(b, Math.floor(s / GRAB) + 1)
+  return { ...base, x: FRIDGE, flip: true, held: b - put, heldSliced: true, count: `store ${put}/${b}` }
 })
 
 // Original 6×6 tomato sprites: whole, and cut showing pulp and seeds.
@@ -62,10 +70,10 @@ const sliced = sprite(['......', '.RRRR.', 'RPSPSR', 'RPPPPR', 'RSPSPR', '.RRRR.
       <div class="fridge"><i /><span>cache</span></div>
       <div class="floor" />
       <div class="chef" :style="{ transform: `translate(${scene.x}px, ${scene.hop}px)` }">
-        <span v-if="scene.grabbing" class="count">{{ scene.held }}/{{ batch }}</span>
+        <span v-if="scene.count" class="count">{{ scene.count }}</span>
         <div class="arms">
           <svg v-for="n in scene.held" :key="n" viewBox="0 0 6 6" width="16" height="16" shape-rendering="crispEdges">
-            <rect v-for="(p, i) in whole" :key="i" :x="p.x" :y="p.y" width="1" height="1" :fill="p.fill" />
+            <rect v-for="(p, i) in (scene.heldSliced ? sliced : whole)" :key="i" :x="p.x" :y="p.y" width="1" height="1" :fill="p.fill" />
           </svg>
         </div>
         <svg class="body" :class="{ flip: scene.flip }" viewBox="0 0 12 16" width="72" height="96" shape-rendering="crispEdges">
@@ -97,7 +105,7 @@ const sliced = sprite(['......', '.RRRR.', 'RPSPSR', 'RPPPPR', 'RSPSPR', '.RRRR.
         <span class="ns">{{ r.ns }}</span>
       </div>
       <div class="key">
-        <i class="fetch" />fetch <i class="chop" />chop
+        <i class="fetch" />load/store <i class="chop" />chop
         <span class="simd"><b>S</b>ingle <b>I</b>nstruction · <b>M</b>ultiple <b>D</b>ata</span>
       </div>
     </div>

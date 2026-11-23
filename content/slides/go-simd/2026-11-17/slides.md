@@ -458,8 +458,8 @@ clicks: 1
 <ChefBelt :step="$clicks" />
 
 <!--
-- Chef = the add. Fridge = cache. Grabbing tomatoes = loads/stores.
-- Watch the chef: almost all the time is grabbing, chopping is a blink.
+- Chef = the add. Fridge = cache. Grab = load, put back = store.
+- Watch the chef: almost all the time is loading and storing, chopping is a blink.
 - One chop, all the tomatoes: that's SIMD. Single Instruction, Multiple Data.
 - [click] Go simd: 16 per trip, one chop. But grabbing 16 takes twice as long: same bytes.
 - Bars: chopping got cheaper, walking didn't. 329 → 308 ns.
