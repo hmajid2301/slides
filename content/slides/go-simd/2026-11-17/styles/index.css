@@ -267,8 +267,8 @@ html, body, #app { background: var(--arc-bg); }
 .arcade .hint-box b { color: var(--arc-yellow); }
 
 /* Credits: game → where it showed up. */
-.arcade .credits { display: grid; grid-template-columns: max-content 1fr max-content 1fr; gap: 14px 20px; margin-top: 20px; font: 500 22px var(--arc-pixel); letter-spacing: .06em; color: #eaf2ff; text-shadow: 2px 2px 0 #04121c; }
-.arcade .credits span { display: contents; }
+.arcade .credits { display: grid; grid-template-columns: max-content max-content 1fr max-content max-content 1fr; align-items: center; gap: 10px 16px; margin-top: 20px; font: 500 22px var(--arc-pixel); letter-spacing: .06em; color: #eaf2ff; text-shadow: 2px 2px 0 #04121c; }
+.arcade .credits > span { display: contents; }
 .arcade .credits b { color: var(--arc-yellow); }
 
 /* Statement */
