@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 // Memory ↔ CPU, one click per instruction. Numbers hop between boxes.
-// 0 idle · 1 load a → Y0 · 2 load b → Y1 · 3 add · 4 store → dst
+// 0 idle · 1 load a → Z0 · 2 load b → Z1 · 3 add · 4 store → dst
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 0 })
 const s = computed(() => props.step)
 
@@ -15,16 +15,17 @@ const regX = 530
 const x = (base: number, i: number) => base + i * (cell + gap)
 const rows = { a: 70, b: 150, dst: 300, y0: 120, y1: 210 }
 
+// Pseudo-assembly: real x86 names (VMOVUPS, VADDPS) are in examples/add_amd64.s.
 const code = [
-  ['VMOVUPS', 'a, Y0', 'load'],
-  ['VMOVUPS', 'b, Y1', 'load'],
-  ['VADDPS', 'Y1, Y0, Y0', 'add ×8'],
-  ['VMOVUPS', 'Y0, dst', 'store'],
+  ['LOAD', 'Z0 ← a'],
+  ['LOAD', 'Z1 ← b'],
+  ['ADD', 'Z0 ← Z0 + Z1'],
+  ['STORE', 'dst ← Z0'],
 ]
 const caption = computed(() => [
   '<b>memory</b> → <b>registers</b>',
-  '<b>LOAD</b> a → Y0',
-  '<b>LOAD</b> b → Y1',
+  '<b>LOAD</b> a → Z0',
+  '<b>LOAD</b> b → Z1',
   '<b>ADD</b> · 8 sums',
   '<b>STORE</b> → dst',
 ][Math.min(s.value, 4)])
@@ -40,11 +41,10 @@ const outTok = (i: number) => s.value >= 4 ? at(x(memX, i), rows.dst) : at(x(reg
 
 <template>
   <div class="cpu-machine">
-    <div class="listing" aria-label="Simplified AVX2 assembly">
-      <p class="tag">add_amd64.s · simplified</p>
+    <div class="listing" aria-label="Simplified assembly">
+      <p class="tag">assembly · simplified</p>
       <div v-for="(l, i) in code" :key="i" class="asm" :class="{ now: s === i + 1, done: s > i + 1 }">
         <span class="ptr">▶</span><span class="op">{{ l[0] }}</span> <span class="args">{{ l[1] }}</span>
-        <span class="what">{{ l[2] }}</span>
       </div>
     </div>
 
@@ -73,14 +73,14 @@ const outTok = (i: number) => s.value >= 4 ? at(x(memX, i), rows.dst) : at(x(reg
         <rect x="474" y="36" width="410" height="298" class="die" />
         <text x="492" y="66" class="title">CPU</text>
         <text x="870" y="66" text-anchor="end" class="clock" :class="{ tick: s > 0 }">STEP {{ Math.min(s, 4) }}</text>
-        <text :x="regX - 10" :y="rows.y0 + 26" text-anchor="end" class="lbl">Y0</text>
-        <text :x="regX - 10" :y="rows.y1 + 26" text-anchor="end" class="lbl">Y1</text>
+        <text :x="regX - 10" :y="rows.y0 + 26" text-anchor="end" class="lbl">Z0</text>
+        <text :x="regX - 10" :y="rows.y1 + 26" text-anchor="end" class="lbl">Z1</text>
         <template v-for="i in 8" :key="`r${i}`">
           <rect :x="x(regX, i - 1)" :y="rows.y0" :width="cell" :height="cell" class="slot reg" />
           <rect :x="x(regX, i - 1)" :y="rows.y1" :width="cell" :height="cell" class="slot reg" />
         </template>
         <text :x="x(regX, 4) - gap / 2" :y="rows.y1 + 86" text-anchor="middle" class="alu" :class="{ hot: s === 3 }">
-          {{ s === 3 ? '+ + + + + + + +' : '◀ 256 bits ▶' }}
+          {{ s === 3 ? '+ + + + + + + +' : '◀ 8 lanes ▶' }}
         </text>
       </g>
 
@@ -121,8 +121,6 @@ svg { width: 100%; height: auto; }
 .asm.now .ptr { visibility: visible; animation: blink 600ms steps(2, jump-none) infinite; }
 .asm .op { color: #ff7aa2; font-weight: 700; display: inline-block; min-width: 92px; }
 .asm .args { color: #5dc9e2; }
-.asm .what { display: block; padding-left: 22px; margin-top: -10px; font: 500 17px var(--arc-pixel); letter-spacing: .1em; text-transform: uppercase; color: #93abc2; }
-.asm.now .what { color: var(--arc-yellow); }
 
 .ram { fill: #0f3d2a; stroke: #04121c; stroke-width: 4; }
 .die { fill: #1b1f2a; stroke: #04121c; stroke-width: 4; }
