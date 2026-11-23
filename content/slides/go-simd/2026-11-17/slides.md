@@ -233,7 +233,7 @@ clicks: 1
 heal: true
 ---
 
-# Power-up get!
+# Power-up
 
 <PowerCrate :hit="$clicks >= 1" :size="110">
   <span class="combo-badge">import "simd"</span>
@@ -252,7 +252,7 @@ layout: default
 
 ## Same loop, now with lanes
 
-<div class="dialog code-sm" data-name="add_simd.go">
+<div class="dialog code-sm" data-name="add_simd.go" style="max-width: 820px">
 
 ````md magic-move {lines: false}
 ```go
