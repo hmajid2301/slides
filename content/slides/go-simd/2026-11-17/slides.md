@@ -308,12 +308,14 @@ clicks: 4
 
 <SliceWalk :step="$clicks" />
 
+<GameCameo :show="$clicks >= 4" :delay="1000" :hold="2800" :spots="[{ right: '0', top: '0' }, { right: '0', bottom: '10px' }]"><ForcedLaugh /></GameCameo>
+
 <!--
 - 20 floats on an AVX2 box (n = 8).
 - [click] Chunk 1: one load/add/store for 8 floats.
 - [click] Chunk 2.
 - [click] 4 left: LoadPart fills the missing lanes with zeros, StorePart writes only 4.
-- [click] 3 vector adds instead of 20.
+- [click] 3 vector adds instead of 20. (FFX cameo: the forced laugh.)
 -->
 
 ---
@@ -613,6 +615,7 @@ layout: default
 <span><CreditIcon name="cod4" /><b>Call of Duty 4</b> UAV online</span>
 <span><CreditIcon name="megaman" /><b>Mega Man</b> weapon get</span>
 <span><CreditIcon name="pokemon" /><b>Pokémon</b> evolution</span>
+<span><CreditIcon name="ffx" /><b>Final Fantasy X</b> the laugh</span>
 <span><CreditIcon name="mortalkombat" /><b>Mortal Kombat</b> finish him</span>
 <span><CreditIcon name="castlevania" /><b>Castlevania</b> wall roast</span>
 <span><CreditIcon name="portal" /><b>Portal</b> the speed-up is a lie</span>
