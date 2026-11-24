@@ -514,6 +514,8 @@ clicks: 1
 
 <TrapCard :show="$clicks >= 1" />
 
+<GameCameo :show="$clicks >= 1" :delay="5000" :hold="2800" :spots="[{ right: '0', top: '0' }, { left: '0', top: '0' }]"><ClickerHead /></GameCameo>
+
 ## When SIMD won't save you
 
 <div class="grid-2 traps" :class="{ shown: $clicks >= 1 }" style="gap: 28px">
@@ -548,7 +550,7 @@ maps, `[]*T`, lists
 - [click] All four appear in turn, ~2 s apart:
 - Branchy: lanes disagree on the if: run both paths, mask off half each time. You pay for both.
 - Tiny slices: tail and setup cost more than the loop.
-- Pointer chasing: data isn't side by side: nothing to load as a chunk.
+- Pointer chasing: data isn't side by side: nothing to load as a chunk. (A Clicker gives chase as this card lands: The Last of Us.)
 - Load/store-bound: waiting on loads/stores (cache or RAM): wider lanes won't help.
 - Rule: profile, find the hot loop, benchmark both.
 - A faded trap card flips somewhere after the first click (Yu-Gi-Oh! cameo).
@@ -622,6 +624,7 @@ layout: default
 <span><CreditIcon name="mortalkombat" /><b>Mortal Kombat</b> finish him</span>
 <span><CreditIcon name="castlevania" /><b>Castlevania</b> wall roast</span>
 <span><CreditIcon name="skyrim" /><b>Skyrim</b> arrow to the knee</span>
+<span><CreditIcon name="lastofus" /><b>The Last of Us</b> clickers</span>
 <span><CreditIcon name="portal" /><b>Portal</b> the speed-up is a lie</span>
 <span><CreditIcon name="beyblade" /><b>Beyblade</b> let it rip</span>
 <span><CreditIcon name="yugioh" /><b>Yu-Gi-Oh!</b> trap cards</span>

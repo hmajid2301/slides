@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Small icon per credit on the "Special thanks" slide: the sprite each reference used in the deck.
-// Compact copies of the sprites in WeaponGet, WhipWall (roast), PortalCake, NinjaHood, BeybladeSpin, ArrowKnee, UavRadar and ForcedLaugh.
+// Compact copies of the sprites in WeaponGet, WhipWall (roast), PortalCake, NinjaHood, BeybladeSpin, ArrowKnee, ClickerHead, UavRadar and ForcedLaugh.
 import ArrowKnee from './ArrowKnee.vue'
 import BeybladeSpin from './BeybladeSpin.vue'
+import ClickerHead from './ClickerHead.vue'
 import ForcedLaugh from './ForcedLaugh.vue'
 import NinjaHood from './NinjaHood.vue'
 import PortalCake from './PortalCake.vue'
@@ -36,6 +37,7 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
     <NinjaHood v-else-if="name === 'mortalkombat'" :size="40" />
     <BeybladeSpin v-else-if="name === 'beyblade'" :size="44" :label="false" />
     <ArrowKnee v-else-if="name === 'skyrim'" :size="36" :label="false" />
+    <ClickerHead v-else-if="name === 'lastofus'" :size="36" :label="false" />
     <UavRadar v-else-if="name === 'cod4'" :size="36" :label="false" />
     <ForcedLaugh v-else-if="name === 'ffx'" :size="36" :label="false" />
     <PortalCake v-else-if="name === 'portal'" :size="38" :label="false" />
