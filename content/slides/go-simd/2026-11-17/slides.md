@@ -446,6 +446,8 @@ clicks: 1
 
 <ChefBelt :step="$clicks" />
 
+<GameCameo :show="$clicks >= 1" :delay="1400" :hold="3200" :spots="[{ right: '0', top: '0' }, { left: '0', bottom: '10px' }]"><ArrowKnee /></GameCameo>
+
 <!--
 - Chef = the add. Fridge = cache. Grab = load, put back = store.
 - Watch the chef: almost all the time is loading and storing, chopping is a blink.
@@ -454,6 +456,7 @@ clicks: 1
 - Bars: chopping got cheaper, walking didn't. 329 → 308 ns.
 - The maths was never the slow part.
 - 3 × 16 KB = 48 KB: misses L1 (32 KB), fits L2. Cache bandwidth, not RAM.
+- Skyrim cameo after the click: L1 miss to the knee.
 -->
 
 ---
@@ -618,6 +621,7 @@ layout: default
 <span><CreditIcon name="ffx" /><b>Final Fantasy X</b> the laugh</span>
 <span><CreditIcon name="mortalkombat" /><b>Mortal Kombat</b> finish him</span>
 <span><CreditIcon name="castlevania" /><b>Castlevania</b> wall roast</span>
+<span><CreditIcon name="skyrim" /><b>Skyrim</b> arrow to the knee</span>
 <span><CreditIcon name="portal" /><b>Portal</b> the speed-up is a lie</span>
 <span><CreditIcon name="beyblade" /><b>Beyblade</b> let it rip</span>
 <span><CreditIcon name="yugioh" /><b>Yu-Gi-Oh!</b> trap cards</span>
