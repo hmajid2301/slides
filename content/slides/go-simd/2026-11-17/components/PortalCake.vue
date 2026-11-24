@@ -1,14 +1,20 @@
+<script setup lang="ts">
+// Portal nod for the emulated width (original sprite): chocolate layer cake, cherries, one candle, "the cake is a lie". 17×16.
+// Y/O flame, W cream/candle, R cherry, C chocolate, P plate, D outline.
+withDefaults(defineProps<{ size?: number, label?: boolean }>(), { size: 80, label: true })
+const rows = ['........Y........', '.......YOY.......', '........Y........', '.......DWD.......', '...RR..DWD..RR...',
+  '..DRRDDDWDDDRRD..', '..DWWWWRRWWWWWD..', '.DWWWWWWWWWWWWWD.', '.DCWWCWWCWWCWWCD.', '.DCCCCCCCCCCCCCD.',
+  '.DCCCCCCCCCCCCCD.', '.DWWWWWWWWWWWWWD.', '.DCCCCCCCCCCCCCD.', '.DCCCCCCCCCCCCCD.', 'DPPPPPPPPPPPPPPPD', '.DDDDDDDDDDDDDDD.']
+const colours: Record<string, string> = { Y: '#ffd84a', O: '#ff8a1f', W: '#fff', R: '#e8342a', C: '#5a2a14', P: '#c9d3df', D: '#04121c' }
+const pixels = rows.flatMap((r, y) => [...r].flatMap((c, x) => colours[c] ? [{ x, y, fill: colours[c] }] : []))
+</script>
+
 <template>
-  <!-- Portal nod for the emulated width: pixel cake, "the cake is a lie". -->
   <div class="cake">
-    <svg viewBox="0 0 12 12" width="64" height="64" shape-rendering="crispEdges">
-      <rect x="5" y="0" width="2" height="1" fill="#ffd84a" /><rect x="5" y="1" width="2" height="3" fill="#fff" />
-      <rect x="1" y="4" width="10" height="2" fill="#fff" /><rect x="1" y="6" width="10" height="2" fill="#5a2a14" />
-      <rect x="1" y="8" width="10" height="1" fill="#fff" /><rect x="1" y="9" width="10" height="2" fill="#5a2a14" />
-      <rect x="2" y="4" width="1" height="1" fill="#e8342a" /><rect x="8" y="4" width="1" height="1" fill="#e8342a" />
-      <rect x="0" y="11" width="12" height="1" fill="#04121c" />
+    <svg viewBox="0 0 17 16" :width="size" :height="size * 16 / 17" shape-rendering="crispEdges" aria-hidden="true">
+      <rect v-for="(p, i) in pixels" :key="i" :x="p.x" :y="p.y" width="1" height="1" :fill="p.fill" />
     </svg>
-    <span>the cake<br>is a lie</span>
+    <span v-if="label">the cake<br>is a lie</span>
   </div>
 </template>
 

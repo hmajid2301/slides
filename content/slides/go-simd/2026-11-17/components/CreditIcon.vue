@@ -3,6 +3,7 @@
 // Compact copies of the sprites in WeaponGet, WhipWall (roast), PortalCake, NinjaHood and BeybladeSpin.
 import BeybladeSpin from './BeybladeSpin.vue'
 import NinjaHood from './NinjaHood.vue'
+import PortalCake from './PortalCake.vue'
 import PixelSprite from './PixelSprite.vue'
 
 defineProps<{ name?: string }>()
@@ -21,9 +22,6 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
   ], { D: '#04121c', A: '#1f6fe0', L: '#6ad1ff', H: '#fff', W: '#fff', K: '#04121c', T: '#f6d2a2', N: '#3b2416', C: '#9fb3c8' }) },
   castlevania: { w: 12, h: 8, pixels: px(['............', '....RRRRRR..', 'W..RRrrrrRR.', 'WWWRRrrrrRR.',
     'W..RRRRRRRR.', '...RRRRRRRR.', '....RRRRRR..', '............'], { W: '#fff', R: '#b5541c', r: '#e08a3c' }) },
-  portal: { w: 12, h: 12, pixels: px(['.....YY.....', '.....WW.....', '.....WW.....', '.....WW.....', '.WRWWWWWWRW.',
-    '.WWWWWWWWWW.', '.CCCCCCCCCC.', '.CCCCCCCCCC.', '.WWWWWWWWWW.', '.CCCCCCCCCC.', '.CCCCCCCCCC.', 'DDDDDDDDDDDD'],
-    { Y: '#ffd84a', W: '#fff', R: '#e8342a', C: '#5a2a14', D: '#04121c' }) },
   yugioh: { w: 8, h: 11, pixels: px(['MMMMMMMM', 'MmmmmmmM', 'MDDDDDDM', 'MDSTSTDM', 'MDSDDSDM', 'MDSTSTDM', 'MDDDDDDM',
     'MPPPPPPM', 'MPppppPM', 'MPPPPPPM', 'MMMMMMMM'], { M: '#b0307a', m: '#6e1a4c', D: '#3a1630', S: '#c9d3df', T: '#eaf2ff', P: '#f3e3c3', p: '#8f7a5a' }) },
 }
@@ -32,8 +30,9 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
 <template>
   <div class="credit-icon" aria-hidden="true">
     <PixelSprite v-if="name === 'pokemon'" name="blaze" :size="40" />
-    <NinjaHood v-else-if="name === 'mortalkombat'" :size="36" />
-    <BeybladeSpin v-else-if="name === 'beyblade'" :size="36" :label="false" />
+    <NinjaHood v-else-if="name === 'mortalkombat'" :size="40" />
+    <BeybladeSpin v-else-if="name === 'beyblade'" :size="44" :label="false" />
+    <PortalCake v-else-if="name === 'portal'" :size="38" :label="false" />
     <svg v-else-if="name && art[name]" :viewBox="`0 0 ${art[name].w} ${art[name].h}`" width="40" height="36" shape-rendering="crispEdges">
       <rect v-for="(p, i) in art[name].pixels" :key="i" :x="p.x" :y="p.y" width="1" height="1" :fill="p.fill" />
     </svg>
