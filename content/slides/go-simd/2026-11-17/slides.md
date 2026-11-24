@@ -577,29 +577,6 @@ layout: default
 
 ---
 layout: default
----
-
-## More side quests
-
-- **CPU-specific instructions** — `simd/archsimd`
-- **Masks** — comparisons and per-lane selection
-- **Reductions** — dot products, sums and floating-point accuracy
-- **Data layout** — contiguous slices, cache and bandwidth
-
-<p class="muted" style="margin-top: 32px; font-size: 24px">
-Read more: <a href="https://go.dev/blog/simd-experiment">go.dev/blog/simd-experiment</a><br>
-CPU-specific API: <a href="https://go.dev/blog/archsimd">go.dev/blog/archsimd</a>
-</p>
-
-<!--
-- Optional next steps, not another API walkthrough.
-- archsimd: explicit vector shapes, feature checks and fallback paths; example stays in examples/.
-- Masks select lanes; reductions combine lanes and need care with rounding and inactive lanes.
-- Data layout and bandwidth often matter as much as arithmetic width. Measure first.
--->
-
----
-layout: default
 clicks: 3
 liveOnly: true
 ---
@@ -645,6 +622,29 @@ layout: default
 -->
 
 ---
+layout: default
+---
+
+## More side quests
+
+- **CPU-specific instructions** — `simd/archsimd`
+- **Masks** — comparisons and per-lane selection
+- **Reductions** — dot products, sums and floating-point accuracy
+- **Data layout** — contiguous slices, cache and bandwidth
+
+<p class="muted" style="margin-top: 32px; font-size: 24px">
+Read more: <a href="https://go.dev/blog/simd-experiment">go.dev/blog/simd-experiment</a><br>
+CPU-specific API: <a href="https://go.dev/blog/archsimd">go.dev/blog/archsimd</a>
+</p>
+
+<!--
+- Optional next steps, not another API walkthrough.
+- archsimd: explicit vector shapes, feature checks and fallback paths; example stays in examples/.
+- Masks select lanes; reductions combine lanes and need care with rounding and inactive lanes.
+- Data layout and bandwidth often matter as much as arithmetic width. Measure first.
+-->
+
+---
 layout: statement
 ---
 
@@ -653,11 +653,6 @@ layout: statement
 # <span class="glitch">Find a hot loop. Try `simd`.</span>
 
 <ContinueCountdown />
-
-<p class="muted" style="font-size: 24px; line-height: 1.7">
-go.dev/blog/simd-experiment<br>
-code: gitlab.com/hmajid2301/slides · <code>content/slides/go-simd/2026-11-17/examples</code>
-</p>
 
 <!--
 - One action: pick a numeric hot path, benchmark scalar vs simd.
