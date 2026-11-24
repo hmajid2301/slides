@@ -484,7 +484,7 @@ clicks: 1
 
 ---
 layout: default
-clicks: 3
+clicks: 1
 ---
 
 ## Do I need this?
@@ -495,8 +495,8 @@ clicks: 3
 - One HTTP request. Bars are illustrative, not measured.
 - Most of the time: network and the database. Your code is a sliver.
 - [click] SIMD makes your loop 10× faster. The request barely notices.
-- [click] Where it pays: the libraries under you. JSON, hashing, compression, vector search, images. Plus Go's own runtime: the Green Tea GC already uses SIMD.
-- [click] Why it matters for Go: library authors drop assembly for plain Go. You upgrade, you get faster.
+- Where it pays: the libraries under you. JSON, hashing, compression, vector search, images. Plus Go's own runtime: the Green Tea GC already uses SIMD.
+- Why it matters for Go: library authors drop assembly for plain Go. You upgrade, you get faster.
 - Do reach for it yourself when a profile shows one hot loop over numbers or bytes.
 -->
 
