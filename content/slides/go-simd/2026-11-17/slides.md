@@ -106,9 +106,11 @@ clicks: 4
 
 <ChipZoom :step="$clicks" />
 
+<GameCameo :show="$clicks >= 1" :delay="1000" :hold="2800" :spots="[{ right: '0', top: '0' }, { left: '0', bottom: '10px' }]"><UavRadar /></GameCameo>
+
 <!--
 - Top-down view of a desktop CPU, not to scale.
-- [click] Lid off: 2 chiplets × 8 cores + I/O die.
+- [click] Lid off: 2 chiplets × 8 cores + I/O die. (CoD4 cameo: UAV online.)
 - [click] One chiplet: 8 cores share a big L3.
 - [click] One core: integer side, vector side. Float maths lives in the vector unit.
 - [click] Registers: Z0, Z1, … one float32 per lane, side by side.
@@ -608,6 +610,7 @@ layout: default
 
 <div class="credits">
 <span><CreditIcon name="mario" /><b>Super Mario Bros.</b> the world</span>
+<span><CreditIcon name="cod4" /><b>Call of Duty 4</b> UAV online</span>
 <span><CreditIcon name="megaman" /><b>Mega Man</b> weapon get</span>
 <span><CreditIcon name="pokemon" /><b>Pokémon</b> evolution</span>
 <span><CreditIcon name="mortalkombat" /><b>Mortal Kombat</b> finish him</span>

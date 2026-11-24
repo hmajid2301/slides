@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Small icon per credit on the "Special thanks" slide: the sprite each reference used in the deck.
-// Compact copies of the sprites in WeaponGet, WhipWall (roast), PortalCake, NinjaHood and BeybladeSpin.
+// Compact copies of the sprites in WeaponGet, WhipWall (roast), PortalCake, NinjaHood, BeybladeSpin and UavRadar.
 import BeybladeSpin from './BeybladeSpin.vue'
 import NinjaHood from './NinjaHood.vue'
 import PortalCake from './PortalCake.vue'
 import PixelSprite from './PixelSprite.vue'
+import UavRadar from './UavRadar.vue'
 
 defineProps<{ name?: string }>()
 
@@ -32,6 +33,7 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
     <PixelSprite v-if="name === 'pokemon'" name="blaze" :size="40" />
     <NinjaHood v-else-if="name === 'mortalkombat'" :size="40" />
     <BeybladeSpin v-else-if="name === 'beyblade'" :size="44" :label="false" />
+    <UavRadar v-else-if="name === 'cod4'" :size="36" :label="false" />
     <PortalCake v-else-if="name === 'portal'" :size="38" :label="false" />
     <svg v-else-if="name && art[name]" :viewBox="`0 0 ${art[name].w} ${art[name].h}`" width="40" height="36" shape-rendering="crispEdges">
       <rect v-for="(p, i) in art[name].pixels" :key="i" :x="p.x" :y="p.y" width="1" height="1" :fill="p.fill" />
