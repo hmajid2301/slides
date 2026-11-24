@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Small icon per credit on the "Special thanks" slide: the sprite each reference used in the deck.
-// Compact copies of the sprites in WeaponGet, MemoryWall (frog), WhipWall (roast), PortalCake, NinjaHood and BeybladeSpin.
+// Compact copies of the sprites in WeaponGet, WhipWall (roast), PortalCake, NinjaHood and BeybladeSpin.
 import BeybladeSpin from './BeybladeSpin.vue'
 import NinjaHood from './NinjaHood.vue'
 import PixelSprite from './PixelSprite.vue'
@@ -21,8 +21,6 @@ const art: Record<string, { w: number, h: number, pixels: { x: number, y: number
   ], { D: '#04121c', A: '#1f6fe0', L: '#6ad1ff', H: '#fff', W: '#fff', K: '#04121c', T: '#f6d2a2', N: '#3b2416', C: '#9fb3c8' }) },
   castlevania: { w: 12, h: 8, pixels: px(['............', '....RRRRRR..', 'W..RRrrrrRR.', 'WWWRRrrrrRR.',
     'W..RRRRRRRR.', '...RRRRRRRR.', '....RRRRRR..', '............'], { W: '#fff', R: '#b5541c', r: '#e08a3c' }) },
-  frogger: { w: 8, h: 7, pixels: px(['.XX..XX.', 'XEXXXXEX', 'XXXXXXXX', '.XXXXXX.', 'XXXXXXXX', 'X.XXXX.X', 'XX....XX'],
-    { X: '#7ee787', E: '#04121c' }) },
   portal: { w: 12, h: 12, pixels: px(['.....YY.....', '.....WW.....', '.....WW.....', '.....WW.....', '.WRWWWWWWRW.',
     '.WWWWWWWWWW.', '.CCCCCCCCCC.', '.CCCCCCCCCC.', '.WWWWWWWWWW.', '.CCCCCCCCCC.', '.CCCCCCCCCC.', 'DDDDDDDDDDDD'],
     { Y: '#ffd84a', W: '#fff', R: '#e8342a', C: '#5a2a14', D: '#04121c' }) },

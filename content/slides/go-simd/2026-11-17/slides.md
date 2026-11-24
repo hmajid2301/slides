@@ -435,25 +435,6 @@ clicks: 3
 
 ---
 layout: default
-clicks: 3
----
-
-## Cache me if you can
-
-<MemoryWall :step="$clicks" />
-
-<!--
-- Same bytes either way: 48 KB moved for 4,096 floats. SIMD moves them in bigger pieces.
-- Each chunk: load a and b, add, store. Blue = moving data, yellow = the add.
-- [click] 8 lanes: the add is a sliver; loads/stores dominate.
-- [click] 16 lanes: half the adds, same bytes to move. 329 → 308 ns.
-- [click] The vector unit sits idle waiting on data. Load/store-bound, not maths-bound.
-- 3 × 16 KB = 48 KB: misses L1 (32 KB), fits L2. Not RAM: cache bandwidth.
-- Diagram is schematic, not to scale.
--->
-
----
-layout: default
 clicks: 1
 ---
 
@@ -468,6 +449,7 @@ clicks: 1
 - [click] Go simd: 16 per trip, one chop. But grabbing 16 takes twice as long: same bytes.
 - Bars: chopping got cheaper, walking didn't. 329 → 308 ns.
 - The maths was never the slow part.
+- 3 × 16 KB = 48 KB: misses L1 (32 KB), fits L2. Cache bandwidth, not RAM.
 -->
 
 ---
@@ -653,7 +635,6 @@ layout: default
 <span><CreditIcon name="pokemon" /><b>Pokémon</b> evolution</span>
 <span><CreditIcon name="mortalkombat" /><b>Mortal Kombat</b> finish him</span>
 <span><CreditIcon name="castlevania" /><b>Castlevania</b> wall roast</span>
-<span><CreditIcon name="frogger" /><b>Frogger</b> cache traffic</span>
 <span><CreditIcon name="portal" /><b>Portal</b> the speed-up is a lie</span>
 <span><CreditIcon name="beyblade" /><b>Beyblade</b> let it rip</span>
 <span><CreditIcon name="yugioh" /><b>Yu-Gi-Oh!</b> trap cards</span>
