@@ -72,9 +72,8 @@ const captions = [
       <g v-for="x in [96, 305, 545, 800]" :key="x">
         <path class="ink" :d="`M${x - 5} ${x === 545 ? 62 : 151} l5 6 l5 -6`" />
       </g>
-      <text x="590" y="368" text-anchor="middle">HTTP observes cancellation · coordinator joins → close(results)</text>
+      <text x="590" y="368" text-anchor="middle">cancel → join → close(results)</text>
     </g>
-    <text class="caption" x="590" y="410" text-anchor="middle">{{ captions[stage] }}</text>
   </svg>
 </template>
 
@@ -84,7 +83,6 @@ const captions = [
 .node { fill: var(--talk-paper, #faf8f3); stroke: currentColor; stroke-width: 2.5; }
 .node-label { fill: currentColor; font-size: 27px; font-weight: 600; }
 .node-detail, .action-labels { fill: var(--talk-muted, #625e56); font-size: 21px; }
-.caption { fill: currentColor; font-size: 23px; }
 .reveal { opacity: 0; transition: opacity .2s ease; }
 .reveal.shown { opacity: 1; }
 .trace { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .55s ease; }

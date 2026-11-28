@@ -192,7 +192,6 @@ html.dark .slidev-layout .shiki span { font-style: var(--shiki-dark-font-style, 
 .slidev-layout.runtime-animation h1 { font-size: 48px; margin-bottom: 14px; }
 .slidev-layout.runtime-animation .scheduler-diagram,
 .slidev-layout.runtime-animation .channel-diagram { display: block; width: 100%; height: 380px; flex: none; }
-.slidev-layout.runtime-animation .runtime-contrast { margin: 6px 0 0; font-size: 21px; line-height: 1.35; color: var(--talk-muted); }
 .slidev-layout .mermaid { font-family: 'Radio Canada Big', sans-serif; }
 .slidev-vclick-target { transition: opacity 180ms cubic-bezier(.22, 1, .36, 1); }
 /* Keep Slidev's own visibility and keyboard/presenter handling intact. */

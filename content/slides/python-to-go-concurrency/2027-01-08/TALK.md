@@ -1,11 +1,15 @@
 # From Python to Go: Concurrency Without the Surprises
 
 - **Author:** Haseeb Majid.
-- **Event:** internal session; 30 minutes of talk, Q&A in a separate slot.
+- **Event:** internal session, 2027-01-08; 30 minutes of talk, Q&A in a separate slot.
 - **Audience:** Python developers (mostly data/pipeline work) who want to learn Go;
   little or no Go experience. Hook: a pipeline step checking a batch of source URLs
-  before ingestion. Annotate Go syntax on-slide at first use. Introduce syntax
-  immediately before it is needed; no concurrency API knowledge assumed.
+  before ingestion. Introduce syntax immediately before it is needed; no concurrency
+  API knowledge assumed.
+- **Slide style:** slides prompt, the speaker explains. Short titles, one idea per
+  slide, code trimmed to the lines discussed with click-highlights, no explainer text
+  under code/diagrams. Syntax meanings live in the notes as "say" cues; notes are
+  short reminders (clicks, 2–4 points, one caveat).
 - **Thesis:** Teach core Go through the story of rewriting a working Python
   service. Introduce packages, types, errors and tooling as the rewrite needs them;
   use diagrams to explain goroutines, scheduling and channel communication.

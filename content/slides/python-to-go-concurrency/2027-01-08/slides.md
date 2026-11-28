@@ -39,15 +39,12 @@ defaults:
 
 ## Concurrency without the surprises
 
-One HTTP service. A rewrite we can explain.
-
 Haseeb Majid · [haseebmajid.dev](https://haseebmajid.dev)
 
 <!--
 00:00–00:30.
-- Python audience; no Go concurrency assumed.
-- Working service → owned results + work that actually stops.
-- Learn Go through a rewrite, not a language benchmark.
+- Say: one Python service, rewritten in Go. Learn Go by rewriting, not from a syntax tour.
+- Not a benchmark.
 -->
 
 ---
@@ -56,9 +53,8 @@ Haseeb Majid · [haseebmajid.dev](https://haseebmajid.dev)
 
 <!--
 00:30–01:15.
-- Three chapters: observe waiting → rewrite sequentially → bound, own, stop.
-- First-day Go: packages, run, goroutines/channels, test, build.
-- 30 minutes of talk; Q&A separate. Appendix + backup untimed.
+- 01: Python works, but callers wait. 02: same contract in Go, then overlap. 03: bound it, cancel it, join it.
+- Along the way: packages, run, goroutines, channels, test, build.
 -->
 
 ---
@@ -72,9 +68,9 @@ section: 'takeaways'
 
 # Before you write `go`…
 
-Who owns the data?<br>
-What bounds the work?<br>
-How does it stop—and who joins it?
+Who owns it?<br>
+What bounds it?<br>
+Who stops and joins it?
 
 <!--
 28:20–29:05.
@@ -90,12 +86,11 @@ section: 'questions'
 
 # Questions?
 
-What would you change in your service?
-
 [Haseeb Majid · haseebmajid.dev](https://haseebmajid.dev)
 
 <!--
 29:05 → separate Q&A slot; appendix + backup untimed.
+- Opener: what would you change in your own pipeline?
 - Quiet? Two workers globally? No, per batch.
 - Preserve order? Attach indices; collector writes by index.
 - Prompts: cancel ≠ join; remote may continue; concurrency cap ≠ rate limit; URL failures still form a report.
@@ -241,7 +236,7 @@ section: 'appendix'
 # Appendix · run the complete story
 
 ```sh
-cd content/slides/python-to-go-concurrency/2026-11-02/examples
+cd content/slides/python-to-go-concurrency/2027-01-08/examples
 python3 demo.py          # All three service stages + local fixtures.
 # Or choose one server, with fixtures running separately:
 python3 service.py       # Sequential Python, :18080.
