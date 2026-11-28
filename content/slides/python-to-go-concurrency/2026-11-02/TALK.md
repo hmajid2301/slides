@@ -1,7 +1,10 @@
 # From Python to Go: Concurrency Without the Surprises
 
 - **Author:** Haseeb Majid.
-- **Audience:** Python developers, little or no Go experience. Introduce syntax
+- **Event:** internal session; 30 minutes of talk, Q&A in a separate slot.
+- **Audience:** Python developers (mostly data/pipeline work) who want to learn Go;
+  little or no Go experience. Hook: a pipeline step checking a batch of source URLs
+  before ingestion. Annotate Go syntax on-slide at first use. Introduce syntax
   immediately before it is needed; no concurrency API knowledge assumed.
 - **Thesis:** Teach core Go through the story of rewriting a working Python
   service. Introduce packages, types, errors and tooling as the rewrite needs them;
@@ -16,17 +19,24 @@
   Python already supports overlapping I/O. Examples are loopback teaching services,
   not production templates or an arbitrary-URL proxy.
 
-## Expanded working route (~52 minutes; trim after rehearsal)
+## 30-minute route (Q&A separate)
 
 | Budget | Purpose |
 | --- | --- |
-| 00:00–01:30 | Promise and three-chapter roadmap |
-| 01:30–47:30 | Expanded service story in `pages/service-story.md` |
-| 47:30–48:15 | Ownership/lifetime recap |
-| 48:15–52:00 | Q&A |
+| 00:00–01:15 | Promise and three-chapter roadmap |
+| 01:15–04:50 | 01 · the service we have |
+| 04:50–18:10 | 02 · the service we rewrite |
+| 18:10–28:20 | 03 · the service we can trust |
+| 28:20–29:05 | Ownership/lifetime recap |
+| 29:05–30:00 | Slack |
 
-This is a provisional working budget, not a claim that the expanded material
-still fits 30 minutes. The author asked to expand first and cut later.
+Cut from the 52-minute expansion. The removed slides moved, unchanged, to the untimed
+backup (`pages/backup.md`, after the appendix): Neovim editor, blocking syscall, work
+stealing, buffered channel, close-then-drain, select and the `go test` diagram.
+The body keeps three runtime scenes (G/M/P, many Gs/two Ps, network wait) to explain
+how Go's runtime differs from Python's threads, asyncio and GIL; each carries a one-line
+Python contrast.
+Per-slide cues are in the notes; confirm them in rehearsal.
 
 Chapters, in order:
 
@@ -37,15 +47,15 @@ Chapters, in order:
    connect an import, preserve HTTP/JSON behavior, and translate sequentially.
    Trace `go run . -serve -sequential` from source to a running service before
    revealing why spawning/joining alone doesn't protect results.
-   Five animated runtime scenes explain G/M/P, GOMAXPROCS, pollable I/O,
-   blocking syscalls and illustrative work stealing. Channel rendezvous and
-   buffered-backpressure scenes connect the runtime model to ownership and bounds.
+   Three runtime scenes contrast Go with Python: goroutines multiplexed onto threads
+   (vs OS threads / explicit await), GOMAXPROCS parallelism (vs the GIL) and network
+   parking that explains why blocking-looking I/O overlaps. The unbuffered rendezvous scene connects that to ownership and bounds.
    One collector and fixed workers make ownership and capacity visible.
 3. **03 · the service we can trust:** follow the caller's context into every
-   blocking boundary, animate channel close-and-drain and select readiness,
+   blocking boundary (select in the producer; animations in backup),
    join before closure, separate URL failure from batch failure, and show existing
-   race-suite and local service evidence. Introduce `go test ./...` before the
-   evidence, then trace `go build -o checker .` to a named executable and explicitly
+   race-suite and local service evidence. Introduce `go test ./...` within the
+   evidence slide, then trace `go build -o checker .` to a named executable and explicitly
    start it with `./checker -serve`. Tooling is part of the service story, not a
    separate command-reference lecture.
 
@@ -57,12 +67,12 @@ may occupy an M while its P is handed off/retaken; not every syscall does so
 immediately. Work stealing is illustrative, not the complete scheduler.
 
 The service still uses unbuffered jobs/results. A buffered queue is explicitly
-an alternative. A handoff doesn't mean processing finished; closing doesn't
+an alternative (backup only). A handoff doesn't mean processing finished; closing doesn't
 discard buffered values or cancel/join work; select doesn't prioritize cancellation.
 Authoritative references accompany each animated slide's notes.
 
-Leave the six appendix slides untimed. If behind, the body's final ownership slide
-can replace the closing recap; keep at least three minutes for questions.
+Leave the six appendix slides and eight backup slides untimed. If behind, the body's
+final ownership slide can replace the closing recap.
 
 ## Demo and fallback
 

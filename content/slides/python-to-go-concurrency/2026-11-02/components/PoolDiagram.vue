@@ -9,7 +9,7 @@ const markerId = `pool-arrow-${useId()}`
 // Overview, print and export must tell the whole story without playing clicks.
 const stage = computed(() => unref(isPrintMode) || !['slide', 'presenter'].includes(unref($renderContext))
   ? 3 : Math.max(0, Math.min(props.step, 3)))
-const workers = [112, 202, 292]
+const workers = [150, 254]
 const nodes = [
   { label: 'producer', detail: 'owns input', x: 16, y: 202, width: 160, step: 0 },
   { label: 'jobs', detail: 'handoff', x: 240, y: 202, width: 130, step: 0 },
@@ -34,7 +34,7 @@ const captions = [
 <template>
   <svg class="pool-diagram" viewBox="0 0 1180 420" role="img" :aria-labelledby="`${markerId}-title ${markerId}-description`">
     <title :id="`${markerId}-title`">Bounded work, one report owner, explicit shutdown</title>
-    <desc :id="`${markerId}-description`">{{ captions[stage] }} One producer sends URLs through jobs to three illustrated workers. Workers perform HTTP checks and send results to one collector. Context cancellation reaches job handoff, workers, HTTP and result handoff; the coordinator joins before closing results. The runnable service uses two workers per batch.</desc>
+    <desc :id="`${markerId}-description`">{{ captions[stage] }} One producer sends URLs through jobs to two workers. Workers perform HTTP checks and send results to one collector. Context cancellation reaches job handoff, workers, HTTP and result handoff; the coordinator joins before closing results. Two workers per batch, as in the runnable service.</desc>
     <defs>
       <marker :id="markerId" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
         <path d="M0 0 L8 4 L0 8" fill="none" stroke="currentColor" stroke-width="2" />

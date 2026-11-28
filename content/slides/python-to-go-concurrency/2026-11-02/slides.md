@@ -5,7 +5,7 @@ addons:
 title: "From Python to Go: Concurrency Without the Surprises"
 author: Haseeb Majid
 presenter: true
-duration: 52min
+duration: 30min
 timer: countdown
 browserExporter: dev
 record: dev
@@ -55,11 +55,10 @@ Haseeb Majid · [haseebmajid.dev](https://haseebmajid.dev)
 <AgendaTimeline />
 
 <!--
-00:30–01:30.
+00:30–01:15.
 - Three chapters: observe waiting → rewrite sequentially → bound, own, stop.
 - First-day Go: packages, run, goroutines/channels, test, build.
-- Provisional 52 minutes: body ~46; recap 45 seconds; Q&A 3¾ minutes.
-- Rehearse, then trim. Appendix untimed.
+- 30 minutes of talk; Q&A separate. Appendix + backup untimed.
 -->
 
 ---
@@ -78,10 +77,10 @@ What bounds the work?<br>
 How does it stop—and who joins it?
 
 <!--
-~47:30–48:15; provisional.
+28:20–29:05.
 - Answer: per-batch pool, one collector, request context, join before close.
 - Python transfer: executor/TaskGroup lifetime, bounded queues, synchronized sharing.
-- If behind: use body's last slide as recap. Protect ≥3 minutes Q&A.
+- If behind: skip this; body's last slide is the recap. ~1 min slack to 30.
 -->
 
 ---
@@ -96,7 +95,7 @@ What would you change in your service?
 [Haseeb Majid · haseebmajid.dev](https://haseebmajid.dev)
 
 <!--
-~48:15–52:00. Q&A; appendix untimed.
+29:05 → separate Q&A slot; appendix + backup untimed.
 - Quiet? Two workers globally? No, per batch.
 - Preserve order? Attach indices; collector writes by index.
 - Prompts: cancel ≠ join; remote may continue; concurrency cap ≠ rate limit; URL failures still form a report.
@@ -254,7 +253,8 @@ Setup and HTTP requests: `examples/README.md`<br>
 Offline fallback: `examples/demo-output.txt`
 
 <!--
-Untimed. Manual services are alternatives, not three commands to run simultaneously: the two Go stages share a port. Start fixtures with python3 demo.py fixtures in another terminal for the manual route.
+Untimed. Backup slides follow (editor, syscall + work stealing, buffered/close/select channels, go test diagram).
+Manual services are alternatives, not three commands to run simultaneously: the two Go stages share a port. Start fixtures with python3 demo.py fixtures in another terminal for the manual route.
 No flags: go run . still runs the original standalone checker demo; checker.py remains the original threaded CLI. main.go contains the reused bounded Run/check implementation and main_test.go its existing tests. service.go adds the HTTP boundary; service.py is the Python starting point.
 Trusted loopback teaching targets only. Public arbitrary URLs require a deliberate SSRF model, global admission, limits and deployment hardening. No new test infrastructure was added.
 -->
