@@ -7,7 +7,7 @@
     "lint": "eslint . --max-warnings 0 && prettier --check '*.json' '*.yml' eslint.config.js 'scripts/**/*.mjs' 'data/**/*.json'"
   },
   "dependencies": {
-    "mermaid": "12.3.0",
+    "mermaid": "12.4.0",
     "reveal.js": "5.2.1"
   },
   "devDependencies": {
