@@ -14,6 +14,6 @@
   },
   "files": ["vite.js", "server", "shared", "client", "components", "styles", "example.md", "README.md"],
   "engines": { "slidev": ">=52.0.0" },
-  "dependencies": { "uqr": "0.1.3", "yaml": "2.9.0" },
+  "dependencies": { "uqr": "0.1.3", "yaml": "2.9.1" },
   "peerDependencies": { "@slidev/client": ">=52.0.0", "vite": "^8.0.0", "vue": "^3.5.0" }
 }
