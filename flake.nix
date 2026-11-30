@@ -21,6 +21,7 @@
             go
             miniserve
             go-task
+            flyctl
             nodejs_24
             nixfmt
             pnpm
