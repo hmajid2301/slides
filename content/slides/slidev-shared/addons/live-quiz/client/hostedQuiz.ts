@@ -22,6 +22,8 @@ let expiry: ReturnType<typeof setTimeout> | undefined
 let pollTimer: ReturnType<typeof setTimeout> | undefined
 let polling: AbortController | null = null
 let working: AbortController | null = null
+let transientFailures = 0
+const MAX_TRANSIENT_FAILURES = 30
 let presenter: Guard = () => false
 let returnRoute = () => ''
 
@@ -100,9 +102,15 @@ async function request(path: string, controller: AbortController, method = 'GET'
   return response.json()
 }
 
+// Server restarts and proxy hiccups: the room survives them, so keep polling.
+const isTransient = (error: unknown) => error instanceof APIError
+  ? error.status === 502 || error.status === 503 || error.status === 504
+  : error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError')
+
 function accept(value: HostView & { quizDigest?: string }, id: string) {
   if (value?.quizDigest !== config?.digest) throw new APIError(409, 'digest')
   if (value.sessionId !== id) throw new Error('Unexpected quiz room.')
+  transientFailures = 0
   view.value = value
   status.value = 'ok'
   message.value = null
@@ -119,7 +127,14 @@ function schedule() {
       const value = await request(`/${id}`, controller)
       if (polling === controller && presenter()) accept(value, id)
     }
-    catch (error) { if (polling === controller) fail(error) }
+    catch (error) {
+      if (polling !== controller) return
+      if (isTransient(error) && ++transientFailures <= MAX_TRANSIENT_FAILURES) message.value = 'Quiz server restarting. Retrying…'
+      else {
+        transientFailures = 0
+        fail(error)
+      }
+    }
     finally {
       if (polling === controller) {
         polling = null
