@@ -1,0 +1,30 @@
+[general]
+root = "/srv/slides"
+host = "0.0.0.0"
+port = 8080
+compression-static = true
+health = true
+
+[[advanced.rewrites]]
+source = "/eda-go-kafka/2026-11-02-golab/{[0-9]*,presenter,presenter/[0-9]*,overview,notes,notes-edit,entry}"
+destination = "/eda-go-kafka/2026-11-02-golab/index.html"
+
+[[advanced.rewrites]]
+source = "/eda-go-kafka/2026-11-02-golab/{[0-9]*/,presenter/,presenter/[0-9]*/,overview/,notes/,notes-edit/,entry/}"
+destination = "/eda-go-kafka/2026-11-02-golab/index.html"
+
+[[advanced.rewrites]]
+source = "/go-simd/2026-11-17/{[0-9]*,presenter,presenter/[0-9]*,overview,notes,notes-edit,entry}"
+destination = "/go-simd/2026-11-17/index.html"
+
+[[advanced.rewrites]]
+source = "/go-simd/2026-11-17/{[0-9]*/,presenter/,presenter/[0-9]*/,overview/,notes/,notes-edit/,entry/}"
+destination = "/go-simd/2026-11-17/index.html"
+
+[[advanced.rewrites]]
+source = "/python-to-go-concurrency/2026-11-02/{[0-9]*,presenter,presenter/[0-9]*,overview,notes,notes-edit,entry}"
+destination = "/python-to-go-concurrency/2026-11-02/index.html"
+
+[[advanced.rewrites]]
+source = "/python-to-go-concurrency/2026-11-02/{[0-9]*/,presenter/,presenter/[0-9]*/,overview/,notes/,notes-edit/,entry/}"
+destination = "/python-to-go-concurrency/2026-11-02/index.html"

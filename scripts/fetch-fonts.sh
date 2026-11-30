@@ -4,7 +4,7 @@
 # font in their monospace stack.
 #
 # Source, in order: $NIXICLE_ASSETS, ../nixicle-assets next to this repo, or a
-# shallow clone using the GitLab CI job token (project is on the allowlist).
+# shallow clone using NIXICLE_ASSETS_TOKEN (read-only renovate-bot token).
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -19,10 +19,10 @@ for dir in "${NIXICLE_ASSETS:-}" "$root/../nixicle-assets"; do
   fi
 done
 
-if [ -z "$src" ] && [ -n "${CI_JOB_TOKEN:-}" ]; then
+if [ -z "$src" ] && [ -n "${NIXICLE_ASSETS_TOKEN:-}" ]; then
   tmp=$(mktemp -d)
   if git clone -q --depth 1 --filter=blob:none --sparse \
-    "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/hmajid2301/nixicle-assets.git" "$tmp" &&
+    "https://renovate-bot:${NIXICLE_ASSETS_TOKEN}@forgejo.haseebmajid.dev/hmajid2301/nixicle-assets.git" "$tmp" &&
     git -C "$tmp" sparse-checkout set "$sub"; then
     src="$tmp/$sub"
   fi

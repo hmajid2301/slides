@@ -10,5 +10,5 @@ task build
 task start_server
 ```
 
-Preview at <http://localhost:1313/>. Branch/MR pipelines lint and build;
-only `main` publishes Pages. See [AGENTS.md](AGENTS.md) for editing and build details.
+Preview at <http://localhost:1313/>. PRs lint and build; `main` deploys to Fly
+(`haseebmajid-slides`). See [AGENTS.md](AGENTS.md) for editing and build details.

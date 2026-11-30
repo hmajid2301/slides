@@ -41,9 +41,8 @@ Root and per-deck dependencies use committed pnpm lockfiles. Builds need no Hugo
   Markdown, Vue/TS presentation formatting or slide styles.
 - `nix develop -c task build`: build every deck. Checks imports/bundling, not full
   TypeScript type checking or visual correctness.
-- Branch/MR pipelines lint and build without publishing. Default-branch pipelines
-  lint and run the Pages build/deployment. Only the default branch publishes.
-- Validate CI rules for both branch/MR and default-branch contexts after changes.
+- PRs lint and build without publishing. `main` builds and deploys to the Fly app
+  `haseebmajid-slides` (`.forgejo/workflows/deploy.yml`).
 
 ## Publishing
 
@@ -52,7 +51,7 @@ launchers, builds Slidev and preserves edition images/PDFs. `public/` is ignored
 Hand-maintained shared CSS, favicons and `reveal-init.js` stay in `static/slides/`.
 
 `CI_PAGES_URL` determines Slidev asset prefixes and SPA fallback rules. Check both
-root-host and GitLab project-path output after path/build changes:
+root-host and sub-path output after path/build changes:
 
 ```sh
 nix develop -c task build
@@ -60,5 +59,9 @@ CI_PAGES_URL=https://example.gitlab.io/slides nix develop -c task pages
 ```
 
 The homepage redirects to the blog's `/talks/`; decks stay on this site.
+
+On Fly, static-web-server serves `public/` with `sws.toml`, which holds the Slidev
+SPA rewrites (numbered slides, presenter, overview, notes) for each deck listed in
+`public/_redirects`. Add a deck's rewrites there when its edition gets a fallback.
 The blog owns permanent legacy `/slides/<slug>/` redirects for QR codes and conference
 links. Do not deploy its cutover until the destination editions/assets/routes work.
