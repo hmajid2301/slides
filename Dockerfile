@@ -1,4 +1,4 @@
-FROM ghcr.io/static-web-server/static-web-server:2.44.2-alpine
+FROM ghcr.io/static-web-server/static-web-server:2.44.3-alpine
 COPY sws.toml /etc/sws.toml
 COPY public /srv/slides
 EXPOSE 8080
