@@ -3,7 +3,7 @@ import { useNav, useSlideContext } from '@slidev/client'
 import { computed, unref, useId } from 'vue'
 
 type Scene = 'roles' | 'parallelism' | 'network' | 'syscall' | 'steal'
-type Token = { id: string; x: number; y: number; state: 'running' | 'runnable' | 'parked' | 'blocked' | 'new' }
+type Token = { id: string; x: number; y: number; state: 'running' | 'runnable' | 'parked' | 'blocked' | 'new'; hidden?: boolean }
 const props = withDefaults(defineProps<{ scene: Scene; step?: number }>(), { step: 0 })
 const { $renderContext } = useSlideContext()
 const { isPrintMode } = useNav()
@@ -17,7 +17,7 @@ const captions: Record<Scene, string[]> = {
     '0 · G is a goroutine: a schedulable Go task.',
     '1 · M is an OS thread: it executes instructions.',
     '2 · P holds runtime resources and permission to execute user Go code.',
-    '3 · An M needs a P to execute a G’s user Go code. P is not a CPU.',
+    '3 · An M needs a P to execute a G’s user Go code. Many Gs share few Ms. P is not a CPU.',
   ],
   parallelism: [
     '0 · GOMAXPROCS = 2: two Ps, four runnable goroutines in this example.',
@@ -52,7 +52,10 @@ const tokens = computed<Token[]>(() => {
   const s = stage.value
   const g = (id: string, x: number, y: number, state: Token['state']): Token => ({ id, x, y, state })
   switch (props.scene) {
-    case 'roles': return [g('G1', s === 3 ? 890 : 170, 174, s === 3 ? 'running' : 'new')]
+    case 'roles': return [
+      g('G1', s === 3 ? 890 : 170, 174, s === 3 ? 'running' : 'new'),
+      ...['G2', 'G3', 'G4'].map((id, i) => ({ ...g(id, 170, 174 + i * 80, 'runnable'), hidden: s < 3 })),
+    ]
     case 'parallelism': return [
       g('G1', s === 1 || s === 2 ? 220 : 110, s === 1 || s === 2 ? 185 : 335, s === 1 || s === 2 ? 'running' : 'runnable'),
       g('G2', s === 3 ? 220 : 230, s === 3 ? 185 : 335, s === 3 ? 'running' : 'runnable'),
@@ -115,8 +118,7 @@ const thread2X = computed(() => stage.value >= 3 ? 300 : 680)
         <rect class="p-frame" :x="x" y="68" width="360" height="292" rx="12" />
         <text class="heading" :x="x + 180" y="104" text-anchor="middle">P{{ i + 1 }}</text>
         <rect class="thread" :x="x + 40" y="132" width="280" height="155" rx="10" />
-        <text class="label" :x="x + 180" y="268" text-anchor="middle">M{{ i + 1 }} · {{ i === 0 ? (scene === 'steal' || stage >= 1 ? 'executing' : 'idle') : (scene === 'steal' ? (stage === 3 ? 'executing' : 'idle') : (stage >= 2 ? 'executing' : 'idle')) }}</text>
-        <text class="detail" :x="x + 20" y="304">local runnable queue</text>
+        <text class="label" :x="x + 180" y="268" text-anchor="middle">M{{ i + 1 }}</text>
       </g>
       <g class="aside">
         <text x="850" y="154">{{ scene === 'parallelism' ? `${stage === 0 ? 0 : stage === 1 ? 1 : 2} running` : ['local queues', 'seek', 'steal', 'run'][stage] }}</text>
@@ -128,14 +130,13 @@ const thread2X = computed(() => stage.value >= 3 ? 300 : 680)
     <template v-else>
       <rect class="p-frame" x="40" y="68" width="520" height="240" rx="12" />
       <text class="heading" x="300" y="105" text-anchor="middle">P1{{ scene === 'syscall' && stage === 2 ? ' · available' : '' }}</text>
-      <text class="detail" x="40" y="35">{{ scene === 'network' ? 'Pollable network I/O' : 'Blocking syscall' }}</text>
       <rect class="waiting-area" x="830" y="68" width="310" height="240" rx="12" />
       <text class="heading" x="985" y="106" text-anchor="middle">{{ scene === 'network' ? 'network poller' : 'syscall' }}</text>
-      <text class="detail" x="985" y="296" text-anchor="middle">{{ scene === 'network' ? (stage >= 3 ? 'I/O ready' : 'waiting for I/O') : (stage === 4 ? 'returned' : 'may block M1') }}</text>
+      <text v-if="scene === 'syscall' || stage >= 3" class="detail" x="985" y="296" text-anchor="middle">{{ scene === 'network' ? 'I/O ready' : (stage === 4 ? 'returned' : 'may block M1') }}</text>
       <text class="detail" x="590" y="305">runnable queue</text>
       <g class="moving" :style="{ transform: `translate(${thread1X}px, 220px)` }">
         <rect class="thread" x="-135" y="-88" width="270" height="150" rx="10" />
-        <text class="label" y="47" text-anchor="middle">M1 · {{ scene === 'network' ? (stage === 1 ? 'available' : 'executing') : (stage === 0 ? 'executing' : stage === 4 ? 'returned' : 'blocked') }}</text>
+        <text class="label" y="47" text-anchor="middle">M1{{ scene === 'syscall' ? ` · ${stage === 0 ? 'executing' : stage === 4 ? 'returned' : 'blocked'}` : '' }}</text>
       </g>
       <g v-if="scene === 'syscall'" class="moving reveal" :class="{ shown: stage >= 2 }" :aria-hidden="stage < 2" :style="{ transform: `translate(${thread2X}px, 220px)` }">
         <rect class="thread" x="-125" y="-88" width="250" height="150" rx="10" />
@@ -145,7 +146,7 @@ const thread2X = computed(() => stage.value >= 3 ? 300 : 680)
     </template>
 
     <!-- Stable G identities survive every click, including backward navigation. -->
-    <g v-for="token in tokens" :key="`${scene}-${token.id}`" class="moving token" :class="token.state" :style="{ transform: `translate(${token.x}px, ${token.y}px)` }">
+    <g v-for="token in tokens" :key="`${scene}-${token.id}`" class="moving token reveal" :class="[token.state, { shown: !token.hidden }]" :aria-hidden="token.hidden" :style="{ transform: `translate(${token.x}px, ${token.y}px)` }">
       <title>{{ token.id }} · {{ token.state === 'new' ? 'goroutine' : token.state }}</title>
       <rect x="-39" y="-22" width="78" height="44" rx="7" />
       <text class="label" y="8" text-anchor="middle">{{ token.id }}</text>
