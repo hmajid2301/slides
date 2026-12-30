@@ -10,5 +10,9 @@ task build
 task start_server
 ```
 
-Preview at <http://localhost:1313/>. PRs lint and build; `main` deploys to Fly
-(`haseebmajid-slides`). See [AGENTS.md](AGENTS.md) for editing and build details.
+To preview one presentation, run `nix develop -c task dev` and pick a deck.
+Pass `DECK=<topic>/<edition>` to skip the picker.
+
+The full site preview is at <http://localhost:1313/>. PRs lint and build; `main`
+deploys to Fly (`haseebmajid-slides`). See [AGENTS.md](AGENTS.md) for editing
+and build details.
