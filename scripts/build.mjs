@@ -12,13 +12,28 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const output = join(root, 'public');
+const [previewDeck] = process.argv.slice(2);
+const output = join(root, previewDeck ? '.preview' : 'public');
 const { base_url, decks } = JSON.parse(
   readFileSync(join(root, 'data/slide_redirects.json'), 'utf8'),
 );
-const prefix = new URL(
-  process.env.CI_PAGES_URL || `${base_url}/`,
-).pathname.replace(/\/$/, '');
+const selectedDecks = previewDeck
+  ? decks.filter(({ new: id }) => id === previewDeck)
+  : decks;
+if (
+  previewDeck &&
+  (!selectedDecks.length ||
+    !existsSync(join(root, 'content/slides', previewDeck, 'deck.json')))
+) {
+  console.error(`Unknown Reveal.js deck: ${previewDeck}`);
+  process.exit(1);
+}
+const prefix = previewDeck
+  ? ''
+  : new URL(process.env.CI_PAGES_URL || `${base_url}/`).pathname.replace(
+      /\/$/,
+      '',
+    );
 const escape = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -59,7 +74,7 @@ copy(
   join(output, 'mermaid/LICENSE'),
 );
 
-for (const deck of decks) {
+for (const deck of selectedDecks) {
   const source = join(root, 'content/slides', deck.new);
   const destination = join(output, deck.new);
   if (existsSync(join(source, 'deck.json'))) {
@@ -152,7 +167,15 @@ ${logo}
     copy(join(source, 'images'), join(destination, 'images'));
   if (existsSync(join(source, 'slides.pdf')))
     copy(join(source, 'slides.pdf'), join(destination, 'slides.pdf'));
-  console.log(`Published: ${deck.new}`);
+  console.log(`${previewDeck ? 'Built preview' : 'Published'}: ${deck.new}`);
+}
+
+if (previewDeck) {
+  writeFileSync(
+    join(output, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./${escape(previewDeck)}/">`,
+  );
+  process.exit(0);
 }
 
 writeFileSync(join(output, '_redirects'), `${redirects.join('\n')}\n`);

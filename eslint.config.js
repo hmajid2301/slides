@@ -10,6 +10,7 @@ export default ts.config(
       '**/dist/**',
       '**/.slidev/**',
       'public/**',
+      '.preview/**',
       'static/slides/*',
       '!static/slides/reveal-init.js',
       'docs/**',

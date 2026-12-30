@@ -36,9 +36,9 @@ const descriptions = {
   ],
 }
 const tools = {
-  run: { command: 'go run . -serve -sequential', middle: 'compile + link', result: 'running service', detail: '127.0.0.1:18081', next: 'compile → run', footer: 'No named executable left in the project' },
-  test: { command: 'go test ./...', middle: 'test binary', result: 'run Test…', detail: 'main_test.go', next: 'compile → test', footer: 'go test -race ./...' },
-  build: { command: 'go build -o checker .', middle: 'compile + link', result: './checker', detail: 'executable · not running', next: 'compile → keep', footer: './checker -serve' },
+  run: { command: 'go run . -serve -sequential', middle: 'compile + link', result: 'running service', footer: '' },
+  test: { command: 'go test ./...', middle: 'test binary', result: 'run Test…', footer: 'go test -race ./...' },
+  build: { command: 'go build -o checker .', middle: 'compile + link', result: './checker', footer: './checker -serve' },
 }
 const tool = computed(() => props.scene === 'packages' ? tools.run : tools[props.scene])
 </script>
@@ -85,15 +85,12 @@ const tool = computed(() => props.scene === 'packages' ? tools.run : tools[props
       <text class="mono command" x="105" y="69">{{ tool.command }}</text>
       <g v-for="(x, i) in [40, 440, 840]" :key="i" class="reveal" :class="{ shown: stage >= i }" :aria-hidden="stage < i">
         <rect class="file" :x="x" y="170" width="300" height="130" rx="10" />
-        <text class="eyebrow" :x="x + 24" y="203">{{ ['01 · SOURCE', '02 · BUILD', '03 · RESULT'][i] }}</text>
         <text class="label" :x="x + 150" y="245" text-anchor="middle">{{ ['package main', tool.middle, tool.result][i] }}</text>
-        <text class="detail" :x="x + 150" y="279" text-anchor="middle">{{ ['.', scene === 'test' ? '+ _test.go' : 'dependencies too', tool.detail][i] }}</text>
       </g>
       <path v-for="(x, i) in [350, 750]" :key="x" class="connector ink" :class="{ drawn: stage >= i + 1 }" pathLength="1" :d="`M${x} 235 h78`" :marker-end="`url(#${id}-arrow)`" />
       <rect class="focus moving" :style="{ transform: `translate(${40 + Math.min(stage, 2) * 400}px, 170px)` }" width="300" height="130" rx="10" />
-      <g class="reveal" :class="{ shown: stage >= 3 }" :aria-hidden="stage < 3">
-        <text class="detail" x="40" y="385">{{ tool.next }}</text>
-        <text :class="scene === 'run' ? 'detail' : 'mono'" x="1140" y="385" text-anchor="end">{{ tool.footer }}</text>
+      <g v-if="tool.footer" class="reveal" :class="{ shown: stage >= 3 }" :aria-hidden="stage < 3">
+        <text class="mono" x="1140" y="385" text-anchor="end">{{ tool.footer }}</text>
       </g>
     </template>
   </svg>

@@ -3,7 +3,8 @@ import { useNav, useSlideContext } from '@slidev/client'
 import { computed, unref, useId } from 'vue'
 
 type Scene = 'rendezvous' | 'buffer' | 'close' | 'select'
-const props = defineProps<{ scene: Scene; step?: number }>()
+// workers: receivers drawn in the buffer scene (1 or 2).
+const props = withDefaults(defineProps<{ scene: Scene; step?: number; workers?: 1 | 2 }>(), { workers: 2 })
 const { $renderContext } = useSlideContext()
 const { isPrintMode } = useNav()
 const id = `channel-${useId()}`
@@ -21,7 +22,7 @@ const captions: Record<Scene, string[]> = {
     '3 · The sender resumes. The receiver need not have finished processing.',
   ],
   buffer: [
-    '0 · Buffered alternative: two active workers + three queued values.',
+    '0 · Buffered: active workers + three queued values.',
     '1 · D cannot enter a full buffer. Its sender parks.',
     '2 · Worker 1 completes its current job; the queue is still full.',
     '3 · Worker 1 receives A; the runtime puts D in the buffer and readies its sender.',
@@ -47,24 +48,25 @@ const tokens = computed(() => {
   const s = stage.value
   switch (props.scene) {
     case 'rendezvous':
-      return [{ key: 'value', label: 'URL', x: [180, 180, 955, 955][s], y: 205, visible: true }]
+      return [{ key: 'value', label: 'A', x: [180, 180, 955, 955][s], y: 205, visible: true }]
     case 'buffer':
       return [
         { key: 'X', label: 'X', x: s >= 2 ? 1030 : 875, y: s >= 2 ? 98 : 165, visible: true },
-        { key: 'Y', label: 'Y', x: 875, y: 280, visible: true },
-        { key: 'A', label: 'A', x: s >= 3 ? 875 : 450, y: s >= 3 ? 165 : 205, visible: true },
-        { key: 'B', label: 'B', x: s >= 3 ? 450 : 550, y: 205, visible: true },
-        { key: 'C', label: 'C', x: s >= 3 ? 550 : 650, y: 205, visible: true },
-        { key: 'D', label: 'D', x: s >= 3 ? 650 : s >= 1 ? 295 : 140, y: 205, visible: true },
+        { key: 'Y', label: 'Y', x: 875, y: 280, visible: props.workers > 1 },
+        // Head of the queue on the right, next to the receivers; new values join on the left.
+        { key: 'A', label: 'A', x: s >= 3 ? 875 : 650, y: s >= 3 ? 165 : 205, visible: true },
+        { key: 'B', label: 'B', x: s >= 3 ? 650 : 550, y: 205, visible: true },
+        { key: 'C', label: 'C', x: s >= 3 ? 550 : 450, y: 205, visible: true },
+        { key: 'D', label: 'D', x: s >= 3 ? 450 : s >= 1 ? 295 : 140, y: 205, visible: true },
       ]
     case 'close':
       return [
         { key: 'A', label: 'A', x: s >= 2 ? 860 : 385, y: s >= 2 ? 165 : 200, visible: true },
         { key: 'B', label: 'B', x: s >= 3 ? 1010 : 495, y: s >= 3 ? 165 : 200, visible: true },
-        { key: 'zero', label: 'zero', x: 935, y: 270, visible: s >= 4 },
+        { key: 'zero', label: 'zero', x: 935, y: 250, visible: s >= 4 },
       ]
     case 'select':
-      return [{ key: 'value', label: 'URL', x: s >= 3 ? 965 : 175, y: s >= 3 ? 334 : 165, visible: true }]
+      return [{ key: 'value', label: 'A', x: s >= 3 ? 965 : 175, y: s >= 3 ? 334 : 165, visible: true }]
     default:
       throw new Error(`Unknown channel scene: ${props.scene}`)
   }
@@ -82,7 +84,6 @@ const tokens = computed(() => {
     </defs>
 
     <g v-if="scene === 'rendezvous'">
-      <text class="heading" x="40" y="40">capacity 0</text>
       <rect class="box" :class="{ parked: stage === 1 }" x="40" y="105" width="280" height="185" rx="8" />
       <rect class="box" x="800" y="105" width="340" height="185" rx="8" />
       <text class="label" x="180" y="142" text-anchor="middle">sender</text>
@@ -93,7 +94,7 @@ const tokens = computed(() => {
     </g>
 
     <g v-else-if="scene === 'buffer'">
-      <text class="heading" x="40" y="36">buffered alternative</text>
+      <text class="heading" x="40" y="36">buffered</text>
       <rect class="box" :class="{ chosen: stage === 4, ready: stage === 4 }" x="40" y="130" width="200" height="150" rx="8" />
       <text class="label" x="140" y="165" text-anchor="middle">sender</text>
       <text class="status" x="140" y="260" text-anchor="middle">{{ ['ready', 'parked', 'parked', 'runnable', 'send complete'][stage] }}</text>
@@ -104,9 +105,11 @@ const tokens = computed(() => {
       <text class="status" x="550" y="303" text-anchor="middle">3 / 3 queued</text>
       <path class="line" d="M720 205 H760 V165 H790" :marker-end="`url(#${id}-arrow)`" />
       <rect class="box" x="795" y="115" width="160" height="90" rx="8" />
-      <rect class="box" x="795" y="230" width="160" height="90" rx="8" />
-      <text class="detail" x="875" y="100" text-anchor="middle">worker 1</text>
-      <text class="detail" x="875" y="350" text-anchor="middle">worker 2 · active</text>
+      <template v-if="workers > 1">
+        <rect class="box" x="795" y="230" width="160" height="90" rx="8" />
+        <text class="detail" x="875" y="350" text-anchor="middle">worker 2 · active</text>
+      </template>
+      <text class="detail" x="875" y="100" text-anchor="middle">{{ workers > 1 ? 'worker 1' : 'the one worker' }}</text>
       <text v-if="stage === 2" class="status" x="875" y="173" text-anchor="middle">idle</text>
       <text class="detail" x="1030" y="62" text-anchor="middle">completed</text>
     </g>
@@ -123,7 +126,7 @@ const tokens = computed(() => {
       <text class="label" x="950" y="139" text-anchor="middle">receiver</text>
       <text v-if="stage >= 2" class="status" x="860" y="211" text-anchor="middle">ok=true</text>
       <text v-if="stage >= 3" class="status" x="1010" y="211" text-anchor="middle">ok=true</text>
-      <text v-if="stage >= 4" class="status" x="935" y="308" text-anchor="middle">ok=false</text>
+      <text v-if="stage >= 4" class="status" x="935" y="303" text-anchor="middle">ok=false</text>
       <text class="detail" x="165" y="166" text-anchor="middle">send after close</text>
       <text class="warning" x="165" y="202" text-anchor="middle">panic</text>
     </g>
@@ -136,14 +139,14 @@ const tokens = computed(() => {
       <path class="line" d="M320 165 H470 V123 H600 M470 165 V238 H600" :marker-end="`url(#${id}-arrow)`" />
       <rect class="box" :class="{ ready: stage >= 1 }" x="610" y="83" width="520" height="80" rx="8" />
       <rect class="box" :class="{ ready: stage >= 1, chosen: stage >= 2 }" x="610" y="198" width="520" height="80" rx="8" />
-      <text class="label" x="635" y="115">case jobs &lt;- url</text>
+      <text class="label" x="635" y="115">case jobs &lt;- e</text>
       <text class="detail" x="635" y="146">{{ stage === 0 ? 'no receiver · not ready' : 'receiver waiting · send ready' }}</text>
       <text class="label" x="635" y="230">case &lt;-ctx.Done()</text>
       <text class="detail" x="635" y="261">{{ stage === 0 ? 'context live · not ready' : stage === 1 ? 'context canceled · receive ready' : 'chosen → return' }}</text>
       <g v-if="stage >= 3">
         <path class="alternative" d="M320 305 H1130 V363 H320 Z" />
         <text class="detail" x="340" y="331">Alternative (same readiness)</text>
-        <text class="detail" x="340" y="355">send URL</text>
+        <text class="detail" x="340" y="355">send path</text>
       </g>
     </g>
 

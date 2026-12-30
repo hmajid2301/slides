@@ -19,6 +19,7 @@
           GIT_SSL_CAINFO = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
           packages = with pkgs; [
             go
+            gum
             miniserve
             go-task
             flyctl

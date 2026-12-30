@@ -1,6 +1,14 @@
 version: '3'
 
 tasks:
+  dev:
+    desc: Preview a presentation (set DECK to skip the picker)
+    interactive: true
+    env:
+      DECK: '{{.DECK}}'
+    cmds:
+      - node scripts/dev.mjs
+
   lint:
     cmds:
       - pnpm install --frozen-lockfile
