@@ -68,3 +68,9 @@ clicks: 4
 # A full channel buffer
 
 <ChannelDiagram scene="buffer" :step="$clicks" />
+
+---
+
+# A corner gopher
+
+<GopherTip mode="proverb" source="Go Proverbs">Clear is better than clever.</GopherTip>

@@ -1,6 +1,6 @@
 /* Only addon roots receive defaults. No deck layout or syntax theme overrides.
    Public --journey-* tokens take precedence; --talk-* preserves existing decks. */
-.neovim-code, .go-project-diagram, .scheduler-diagram, .channel-diagram, .terminal-window {
+.neovim-code, .go-project-diagram, .scheduler-diagram, .channel-diagram, .terminal-window, .gopher-tip {
   --_journey-paper: var(--journey-paper, var(--talk-paper, #faf8f3));
   --_journey-ink: var(--journey-ink, var(--talk-ink, #24211d));
   --_journey-accent: var(--journey-accent, var(--talk-signal, var(--talk-accent, #a9432e)));
@@ -10,7 +10,7 @@
   --_journey-accent-soft: var(--journey-accent-soft, var(--talk-accent-soft, #f0cdb8));
   --_journey-mono: var(--journey-font-mono, var(--slidev-font-mono, ui-monospace)), monospace;
 }
-.dark .neovim-code, .dark .go-project-diagram, .dark .scheduler-diagram, .dark .channel-diagram, .dark .terminal-window {
+.dark .neovim-code, .dark .go-project-diagram, .dark .scheduler-diagram, .dark .channel-diagram, .dark .terminal-window, .dark .gopher-tip {
   --_journey-paper: var(--journey-paper, var(--talk-paper, #281f1a));
   --_journey-ink: var(--journey-ink, var(--talk-ink, #f4e8da));
   --_journey-accent: var(--journey-accent, var(--talk-signal, var(--talk-accent, #f0aa7d)));

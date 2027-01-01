@@ -1,12 +1,12 @@
 # Slidev Code Journey
 
-A local Slidev addon with five components: a Neovim-style code frame, a themed terminal window, Go project/tooling animations, scheduler scenes and channel scenes. No deck layouts, syntax themes, fonts, images or build plugins are bundled. Requires **Slidev 52+ and Vue 3.5+**; Vue and Slidev come from the consuming deck.
+A local Slidev addon with six components: a Neovim-style code frame, a themed terminal window, Go project/tooling animations, scheduler scenes, channel scenes and a corner gopher for asides. No deck layouts, syntax themes, fonts or build plugins are bundled; the only images are the gopher SVGs in `assets/gopher/`. Requires **Slidev 52+ and Vue 3.5+**; Vue and Slidev come from the consuming deck.
 
 This is source you can move to another repository, **not a published npm package**. It is private and `UNLICENSED`; choose a license before public redistribution or publishing. No upstream artwork or application code from the Neovim reference screenshots is included.
 
 ## Use in another repository
 
-Copy this **whole folder** to `vendor/slidev-addon-code-journey/` inside your Slidev project. Keep `components/`, `styles/` and `package.json` together. In the entry Markdown's headmatter:
+Copy this **whole folder** to `vendor/slidev-addon-code-journey/` inside your Slidev project. Keep `assets/`, `components/`, `styles/` and `package.json` together. In the entry Markdown's headmatter:
 
 ```yaml
 ---
@@ -107,6 +107,26 @@ sqlfluff-lint............................<span class="ok">Passed</span>
 - **Default slot:** rendered output. Use a raw `<pre>` block with `<span class="ok">`, `<span class="fail">`, `<span class="warn">`, `<span class="info">` or `<span class="dim">` to colour lines (`ok`/`pass` green, `fail`/`err` red, `warn`/`timeout` yellow, `info`/`path` cyan, `dim` muted).
 - Keep output short; the window sizes to its content and doesn't scroll.
 
+## GopherTip
+
+A gopher in the slide's bottom corner with a short speech bubble: a tip, a caveat or a proverb. Asides only; the slide still makes its point without it.
+
+```md
+<GopherTip v-click="2" mode="warn">Simplified: not safe across goroutines</GopherTip>
+<GopherTip mode="proverb" source="Go Proverbs">The bigger the interface, the weaker the abstraction.</GopherTip>
+```
+
+| Prop | Type | Default / meaning |
+| --- | --- | --- |
+| `mode` | `tip`, `warn`, `proverb` | `tip`; paper bubble. `warn`: accent bubble with a "heads up" tag. `proverb`: italic, quote mark, optional `source` |
+| `gopher` | `happy`, `blazer`, `hoodie`, `beanie`, `bucket-hat`, `tailor`, `tangled`, `towel`, `hanger` | Per mode: `happy` (tip, warn), `tailor` (proverb) |
+| `side` | `right`, `left` | `right`; bottom corner, above a typical footer |
+| `source` | string | Attribution line, `proverb` mode only |
+
+- Add `v-click="n"` to pop it in on a click the slide already has; it doesn't add clicks. Without `v-click` it shows from the start.
+- Absolutely positioned against the nearest positioned ancestor (Slidev's slide layout by default). Keep the text to one short sentence so it doesn't cover content.
+- Artwork from the author's gothreads project, bundled as SVG and resolved by Vite, so it works under a sub-path base.
+
 ## Click-driven diagrams
 
 ````md
@@ -162,7 +182,7 @@ Light/dark defaults work without the Python→Go styles. Dark mode follows Slide
 
 Color precedence: `--journey-*` → legacy `--talk-*` → bundled light/dark defaults. Monospace font precedence: `--journey-font-mono` → Slidev's `--slidev-font-mono` → system monospace. No font downloads. Normal diagram text inherits the deck font. The internal `--_journey-*` variables are implementation details.
 
-Styles are limited to the four component roots and scoped internals. Your deck keeps control of layouts, transitions, code syntax colors and heading sizes. Deck-level `!important` styles can still override component sizing; inspect those rules if a different theme changes the frame unexpectedly.
+Styles are limited to the component roots and scoped internals. Your deck keeps control of layouts, transitions, code syntax colors and heading sizes. Deck-level `!important` styles can still override component sizing; inspect those rules if a different theme changes the frame unexpectedly.
 
 ## Motion, print and overview
 
@@ -170,7 +190,7 @@ All components honor `prefers-reduced-motion`. Diagrams render their final stage
 
 ## Standalone example
 
-`example.md` demonstrates all four components with the default Slidev theme, without this blog's layouts, styles or files. With the Slidev CLI available:
+`example.md` demonstrates the components with the default Slidev theme, without this blog's layouts, styles or files. With the Slidev CLI available:
 
 ```sh
 slidev example.md
