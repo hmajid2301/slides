@@ -170,6 +170,7 @@ class: definition
 
 <!--
 - Failure is in the signature
+→ What does that look like?
 -->
 
 ---
@@ -203,7 +204,26 @@ func archive(e Event) error {
 [click]
 - nil: no error
 - Celery task ≈ this function
-→ So how do we run it in the background?
+→ How do we run it?
+-->
+
+---
+layout: code-hero
+routeAlias: go-build
+---
+
+```sh
+go run .                 # compile and start
+go build -o archiver .   # or one binary
+./archiver
+```
+
+<GopherTip>Cross-compile, no Docker: <code>GOOS=linux GOARCH=arm64 go build</code></GopherTip>
+
+<!--
+- One binary, no virtualenv
+- Gopher: build for any OS / arch from your laptop
+→ But archive still runs in the handler. In the background?
 -->
 
 ---
@@ -215,6 +235,27 @@ label: '02 · concurrency'
 
 <!--
 - Run each upload concurrently
+-->
+
+---
+layout: code-hero
+---
+
+```go {2}
+for _, e := range batch.Events {
+    go archive(e)
+}
+```
+
+<GopherTip mode="proverb" source="Dave Cheney">Never start a goroutine without knowing how it will stop.</GopherTip>
+
+<!--
+- Gopher: hold that thought, section 03 answers it
+- The handler loop, one word added
+- A goroutine per event, like archive.delay()
+- Handler returns at once → 200
+- Nobody waits for them
+→ What is a goroutine, really?
 -->
 
 ---
@@ -262,27 +303,6 @@ clicks: 1
 [click]
 - Second chef: two pans at once, parallel
 - The runtime hands out the pans
-→ So, one per event?
--->
-
----
-layout: code-hero
----
-
-```go {2}
-for _, e := range batch.Events {
-    go archive(e)
-}
-```
-
-<GopherTip mode="proverb" source="Dave Cheney">Never start a goroutine without knowing how it will stop.</GopherTip>
-
-<!--
-- Gopher: hold that thought, deploy answers it
-- The handler loop, one word added
-- A goroutine per event, like archive.delay()
-- Handler returns at once → 200
-- main doesn't wait for them
 → Who runs all these?
 -->
 
@@ -350,7 +370,7 @@ layout: statement
 
 <!--
 - go throws the return value away
-- Malwarebytes: "crashed and burned"
+- No error, no log, no retry
 → How do we limit how many run?
 -->
 
@@ -387,19 +407,6 @@ clicks: 2
 [click]
 - Worker takes e1 out the other end
 - First in, first out
-→ What else are channels for?
--->
-
----
-class: runtime-animation
----
-
-<ChannelPatterns only="fan-out" />
-
-<!--
-- Fan-out: one sender, many workers
-- The handler sends; workers share the work
-- Our pool, in a few slides
 → In code?
 -->
 
@@ -407,9 +414,11 @@ class: runtime-animation
 layout: code-hero
 ---
 
-```go {1-2|3-10|12-15}
+```go {1-2|4-12|14-17}
+// package level: main and the handler share it
+var jobs = make(chan Event, 1000)
+
 // main: once, at startup
-jobs = make(chan Event, 1000)
 go func() {
     for e := range jobs {
         err := archive(e)
@@ -426,8 +435,8 @@ for _, e := range batch.Events {
 ```
 
 <!--
-- Startup: a channel with room for 1000
-- = not :=: jobs is declared at package level
+- A channel with room for 1000
+- var at package level: main and every handler use the same one
 [click]
 - go func() { … }(): start this block as a goroutine
 - range: receive until closed
@@ -465,6 +474,19 @@ clicks: 1
 -->
 
 ---
+class: runtime-animation
+---
+
+<ChannelPatterns only="fan-out" />
+
+<!--
+- Fan-out: one sender, many workers
+- The handler sends; workers share the work
+- Same channel, more readers
+→ How do we know when they're all done?
+-->
+
+---
 class: definition
 ---
 
@@ -474,7 +496,7 @@ class: definition
 
 <!--
 - Add(1) before each go, Done() when a worker ends
-- wg.Wait() blocks until zero; we call it at deploy
+- wg.Wait() blocks until zero; we call it when stopping
 → How do we start n workers?
 -->
 
@@ -483,7 +505,31 @@ layout: code-hero
 routeAlias: worker-pool
 ---
 
-```go {1-3|4-5|6-11}
+````md magic-move
+```go
+go func() {
+    for e := range jobs {
+        err := archive(e)
+        if err != nil {
+            slog.Error("archive failed", "err", err)
+        }
+    }
+}()
+```
+```go
+n := 4
+for range n {
+    go func() {
+        for e := range jobs {
+            err := archive(e)
+            if err != nil {
+                slog.Error("archive failed", "err", err)
+            }
+        }
+    }()
+}
+```
+```go
 n := 4
 for range n {
     wg.Add(1)
@@ -498,19 +544,35 @@ for range n {
     }()
 }
 ```
+```go
+for range n {
+    wg.Add(1)
+    go func() {
+        defer wg.Done()
+        // … same worker loop
+    }()
+}
 
-<GopherTip v-click="2" mode="warn">GIL-ty free, not race-free: share only <code>jobs</code>, or <code>sync.Mutex</code> + <code>go test -race</code></GopherTip>
+// later, when stopping:
+wg.Wait() // blocks until every Done()
+```
+````
+
+<GopherTip v-click="[1, 3]" mode="warn">GIL-ty free, not race-free: share only <code>jobs</code>, or <code>sync.Mutex</code> + <code>go test -race</code></GopherTip>
 
 <!--
-- n := 4: four workers, like the diagram
-- for range n: run n times; Add counts each
+- The one worker from attempt 2
 [click]
-- defer: run when this func returns, like finally
-[click]
-- Same worker loop as before, n times
+- Same loop, started n times; for range n
 - Fan-out: one channel, n workers
 - Real n: set by S3's limits, not cores
 - Gopher: no GIL = no safety net; workers share only the channel
+[click]
+- Add(1) before each go
+- defer wg.Done(): when this worker returns, like finally
+[click]
+- wg.Wait(): the other half; blocks until the count is 0
+- Not now: we call it when stopping
 - If asked: Go 1.25+ wg.Go(f) = Add + defer Done
 - If asked, retries: none; the failed event is gone. Retry in archive, or a broker
 - If asked, panics: one panic kills the process and its queue. Return errors
@@ -535,20 +597,22 @@ clicks: 4
 [click]
 - w4 → 4; all reading the same queue
 - Uploads complete faster with each worker
-- Never more than S3 allows → no 503s
-- Errors: logged, not lost silently
-→ What happens on deploy?
+- Stays under S3's limit → throttling rare
+- A failed upload: logged, then gone. Still lost, just not silently
+- Need every event? Retry in archive, or a broker
+→ How do you stop them?
 -->
 
 ---
 layout: section
-label: '03 · deploy'
+label: '03 · stopping'
 ---
 
-# What happens on deploy?
+# How do you stop a goroutine?
 
 <!--
-- Same service, now shipping it
+- Go has no kill for goroutines: you ask, they return
+- Example: a deploy sends SIGTERM
 -->
 
 ---
@@ -564,6 +628,29 @@ clicks: 1
 [click]
 - SIGTERM; traffic stops, events still queued
 - kill -9: queue gone, events lost
+→ What should happen instead?
+-->
+
+---
+class: runtime-animation
+clicks: 4
+---
+
+<SystemDiagram :beat="9" :step="$clicks" />
+
+<!--
+- The goal: stop taking work, finish the queue, exit
+- Queue closed; workers finishing
+[click]
+- w1: Done() → wg 3
+[click]
+- → 2
+[click]
+- → 1
+[click]
+- → 0: Wait() returns, process exits
+- Deploy carries on: nothing queued is dropped
+- Not a broker: a crash still loses the queue
 → How do we hear SIGTERM?
 -->
 
@@ -672,55 +759,7 @@ case err := <-srvErr:
 - Wait on both, whichever first
 - SIGTERM: carry on to the stop sequence
 - Server died: log and exit
-→ Then what?
--->
----
-layout: code-hero
-routeAlias: cancellation-lifecycle
----
-
-```go {1-3|4-7|8|9}
-timeout, cancel := context.WithTimeout(
-    context.Background(), 10*time.Second)
-defer cancel()
-err := srv.Shutdown(timeout)
-if err != nil {
-    log.Fatal(err)
-}
-close(jobs)
-wg.Wait()
-```
-
-<GopherTip v-click="3">Kubernetes sends SIGKILL after 30 s by default: keep the drain under it</GopherTip>
-
-<!--
-- WithTimeout: a context that cancels itself after 10 s
-[click]
-- Stop taking requests; in-flight ones finish
-- Timed out: handlers may still be sending, so exit, don't close
-[click]
-- close: no more jobs; range ends once empty
-[click]
-- Wait for every worker
-- Gopher: 10 s fits inside k8s' 30 s grace period
-→ Why stop the server first?
--->
-
----
-
-<!-- Template: https://imgflip.com/memegenerator/Surprised-Pikachu -->
-<div class="memebox">
-  <img src="/memes/surprised-pikachu.jpg" alt="Surprised Pikachu" />
-  <div class="meme-caption">
-    <div><code>close(jobs)</code> while handlers still send</div>
-    <div><code>panic: send on closed channel</code></div>
-  </div>
-</div>
-
-<!--
-- Send on a closed channel: panic
-- So: stop the server, then close, then wait
-→ Why close, not cancel the context?
+→ SIGTERM arrived. How do the workers stop?
 -->
 
 ---
@@ -764,46 +803,54 @@ for {
 - Python: Event.set() / task.cancel()
 - Deploy wants drain → close
 - ctx for deadlines: pass it into the S3 call
-→ Did it drain?
--->
-
----
-class: runtime-animation
-clicks: 4
----
-
-<SystemDiagram :beat="9" :step="$clicks" />
-
-<!--
-- Queue closed and empty; workers finishing
-[click]
-- w1: Done() → wg 3
-[click]
-- → 2
-[click]
-- → 1
-[click]
-- → 0: Wait() returns, process exits
-- Deploy carries on: nothing lost
-- Not a broker: a crash still loses the queue
-→ How do we ship it?
+→ In what order?
 -->
 
 ---
 layout: code-hero
-routeAlias: go-build
+routeAlias: cancellation-lifecycle
 ---
 
-```sh
-go run .                 # compile and start
-go build -o archiver .   # or one binary
-./archiver
+```go {1-3|4-7|8|9}
+timeout, cancel := context.WithTimeout(
+    context.Background(), 10*time.Second)
+defer cancel()
+err := srv.Shutdown(timeout)
+if err != nil {
+    log.Fatal(err)
+}
+close(jobs) // no more jobs
+wg.Wait()   // until every worker is Done()
 ```
 
-<GopherTip>Cross-compile, no Docker: <code>GOOS=linux GOARCH=arm64 go build</code></GopherTip>
+<GopherTip v-click="3">Kubernetes sends SIGKILL after 30 s by default: keep the drain under it</GopherTip>
 
 <!--
-- No virtualenv
-- Gopher: build for any OS / arch from your laptop
-→ So what did we build?
+- WithTimeout: a context that cancels itself after 10 s
+[click]
+- Stop taking requests; in-flight ones finish
+- Timed out: handlers may still be sending, so exit, don't close
+[click]
+- close: no more jobs; range ends once empty
+[click]
+- wg.Wait(): blocks until the count hits 0; the pool's Add/Done pay off
+- Gopher: 10 s fits inside k8s' 30 s grace period
+→ Why stop the server first?
+-->
+
+---
+
+<!-- Template: https://imgflip.com/memegenerator/Surprised-Pikachu -->
+<div class="memebox">
+  <img src="/memes/surprised-pikachu.jpg" alt="Surprised Pikachu" />
+  <div class="meme-caption">
+    <div><code>close(jobs)</code> while handlers still send</div>
+    <div><code>panic: send on closed channel</code></div>
+  </div>
+</div>
+
+<!--
+- Send on a closed channel: panic
+- So: stop the server, then close, then wait
+→ Questions?
 -->

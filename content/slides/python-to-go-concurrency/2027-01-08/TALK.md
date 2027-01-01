@@ -20,12 +20,12 @@ The speaker's through-line is "how many at once?": spoken, never printed.
 | # | Section | Slides (in order) | Question that opens it |
 | --- | --- | --- | --- |
 | 0 | Scene | title, intro, one event (magic-move raw → scrubbed), `OneProcess` (web/broker/workers → one Go process), agenda | Where does it go? |
-| 1 | The rewrite | section 01, the Python service (Flask + Celery, one file), route → Go handler (magic-move), Struct definition, batch JSON → structs, `JsonToStruct`, Errors definition, `archive` | What does this look like in Go? |
+| 1 | The rewrite | section 01, the Python service (Flask + Celery, one file), route → Go handler (magic-move), Struct definition, batch JSON → structs, `JsonToStruct`, Errors definition, `archive`, `go run`/`go build` | What does this look like in Go? |
 | 2a | Background work | section 02, concurrency vs parallelism, Goroutine definition, chef animation, `go archive(e)` loop, G/M/P roles, Buff Doge | What if we just add `go`? |
 | 2b | Attempt 1 | beat 5 "Silently lost", Travolta | So, under load? |
-| 2c | Attempt 2 | Channel definition, `ChannelPipe`, fan-out (`ChannelPatterns only="fan-out"`), queue code (one worker), beat 6 "Queue full", This is fine | How do we limit how many run? |
-| 2e | Attempt 3 | WaitGroup definition, pool code, beat 7 "Nothing lost" | Still one worker. More? |
-| 3 | Deploy | section 03, beat 8 (SIGTERM), Context definition, `threading.Event` → `context.WithCancel` (magic-move; slow down here), Select definition, `NotifyContext` + `select` code (one slide), stop sequence, Pikachu, drain vs stop-now (`range` vs `select` on `ctx.Done()`), beat 9 "Drained", `go run`/`go build` | What happens on deploy? |
+| 2c | Attempt 2 | Channel definition, `ChannelPipe`, queue code (one worker), beat 6 "Queue full", This is fine | How do we limit how many run? |
+| 2e | Attempt 3 | fan-out (`ChannelPatterns only="fan-out"`), WaitGroup definition, pool code, beat 7 "Keeping up" | Still one worker. More? |
+| 3 | Stopping | section 03 "How do you stop a goroutine?" (deploy is the example), beat 8 (SIGTERM), beat 9 "Drained" (the goal), Context definition, `threading.Event` → `context.WithCancel` (magic-move; slow down here), Select definition, `NotifyContext` + `select` code (one slide), stop sequence, Pikachu, drain vs stop-now (`range` vs `select` on `ctx.Done()`) | How do you stop a goroutine? |
 | 4 | Close | `OneProcess` recap (takeaways spoken), questions, reading list, appendix: more Go patterns (Standard library first, `ErrorWrap`, methods, interfaces, `Store`/`Memory`, DI, `DependencyWiring`, pointers) | — |
 
 Notes (for TALK.md only, not slides):
@@ -40,19 +40,18 @@ Notes (for TALK.md only, not slides):
 
 ## 30-minute route (provisional)
 
-About 61 slides before Questions; rehearse and cut if over.
+About 42 slides before Questions (footer counts to Questions only); rehearse and cut if over.
 
 | Time | Section |
 | --- | --- |
-| 00:00–03:00 | Scene: title, intro, event, architecture (why Go spoken: every core, no GIL, one binary; asyncio overlaps uploads, not scrubbing). |
-| 03:00–06:00 | The rewrite: Python service, Go handler, struct, errors, `archive`. |
-| 07:00–12:00 | Background work: concurrency vs parallelism, goroutines, chefs, `go` loop, spawn, G/M/P. |
-| 12:00–14:00 | Attempt 1: half lost. |
-| 14:00–19:00 | Attempt 2: channel, fan-out, queue code, buffered scene, queue full. |
-| 21:00–25:00 | Attempt 3: WaitGroup, pool, nothing lost. |
-| 25:00–29:00 | Deploy: context (Event → ctx, pause here), SIGTERM, select, stop with a deadline, close, drained, build, stdlib. |
-| 29:00–30:00 | `OneProcess` recap; takeaways spoken (no slide). |
-| 30:00–45:00 | Questions. Backup: appendix (more Go patterns), extra runtime/channel scenes. |
+| 00:00–03:00 | Scene: title, intro, event, `OneProcess` (why Go spoken: every core, no GIL, one binary; asyncio overlaps uploads, not scrubbing), agenda. |
+| 03:00–08:00 | The rewrite: Python service, Go handler, struct, JSON mapping, errors, `archive`, `go run`/`go build`. |
+| 08:00–12:00 | `go` loop, then what a goroutine is: concurrency vs parallelism, goroutine, chefs, G/M/P roles, Doge. |
+| 12:00–14:00 | Attempt 1: silently lost, Travolta. |
+| 14:00–18:00 | Attempt 2: channel, pipe, queue code (one worker), queue full, this is fine. |
+| 18:00–22:00 | Attempt 3: fan-out, WaitGroup, pool (Add/Done, then Wait), keeping up. |
+| 22:00–30:00 | Stopping: SIGTERM, drained (the goal), context (Event → ctx, pause here), select, signal + select code, drain vs stop-now, stop sequence, Pikachu. Recap spoken on Questions. |
+| 30:00–45:00 | Questions. Backup: appendix (stdlib, more Go patterns); cut slides' components are still in `components/`. |
 
 Speaker notes are glance prompts: what just appeared after each click, the one point, and `→` the question that leads to the next slide. Timings, sources and caveats live here, not in the notes.
 
@@ -81,12 +80,12 @@ History. Where it disagrees with the Story table above, the table wins.
 
 
 - Malwarebytes credited on the opening diagram; beats 5–7 tagged "attempt 1/2/3". Their story is Go to Go (they came from Ruby); "100 servers" was their flawed Go version, not a Python baseline.
-- The pool answers Travolta: bounded workers mean no 503s, and failures are logged (`logger.Error` on the pool slide).
+- The pool answers Travolta: bounded workers keep throttling rare, and failures are logged (`slog.Error` on the pool slide). A failed upload is still dropped in attempts 2 and 3; only attempt 1 loses them in bulk and silently. Beat 7 says "Keeping up", not "Nothing lost" (changed 2027-01-01).
 - "One event at a time": both servers already run requests in parallel (thread/goroutine per request); events inside a request are sequential.
 - Cores: the pool uses ~7 of 32 cores because S3's limit caps it; slides no longer say "every core".
 - Takeaways name the GIL and the Celery trade-off (cores and durability vs cores in one process).
 - Opening is the Celery architecture (web → broker → worker processes → S3), then the GIL definition (why the workers are processes), then one event as JSON. No Python code slides before the Go section; the talk is about how to do it in Go.
-- The Go port mirrors the async architecture: `archive` is the Celery task, `go` is `.delay()`, the channel is the broker, the pool is the worker cluster. No synchronous handler loop and no beat 4. Code slides are Go only (`code-hero`); no Python code (the Drake meme was cut). Each Go concept gets a one-line definition or click before first use: struct + tags (magic-move from the batch JSON), `json.Unmarshal(body, &batch)` (Go only), errors, goroutine (concurrency vs parallelism, chefs and pans, Buff Doge meme), channel (pipe animation, patterns), select (SIGTERM or server error), WaitGroup + `defer`, context + `close`. Demo code is plain functions and a package-level `jobs` channel (as in the Malwarebytes post). Methods and interfaces get their own slides (`S3.Put`, `Store`, `Memory`) as the shape you'd grow into; the demo keeps `upload`. Demo ports: 28081/28082/29000.
+- The Go port mirrors the async architecture: `archive` is the Celery task, `go` is `.delay()`, the channel is the broker, the pool is the worker cluster. No synchronous handler loop and no beat 4. Code slides are Go only (`code-hero`); no Python code (the Drake meme was cut). Each Go concept gets a one-line definition or click before first use: struct + tags (magic-move from the batch JSON), `json.Unmarshal(body, &batch)` (Go only), errors, goroutine (concurrency vs parallelism, chefs and pans, Buff Doge meme), channel (pipe animation, patterns), select (SIGTERM or server error), WaitGroup + `defer`, context + `close`. Snippets use plain functions and a package-level `jobs` channel (as in the Malwarebytes post). Methods and interfaces (`S3.Put`, `Store`, `Memory`) are in the appendix as the shape you'd grow into.
 - Core concepts stay in the main talk: G/M/P roles (before parallelism), buffered channel with one worker (attempt 2), `select` (with context, in the deploy section), close scene (after the stop sequence). Separate `go run` slide merged into the build slide.
 
 ## Second cold review (2026-12-29), applied

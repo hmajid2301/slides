@@ -32,8 +32,8 @@ Licensing: legacy theme has an [MIT license](https://github.com/davideimola/pres
 Verification: Slidev 52.19.1 production build succeeded using existing sibling-deck tooling (no installs). Headless Chromium checked all 36 integrated slides at 1280×720 with reduced motion: no runtime errors or content/footer overflow; representative layouts visually inspected. Arrow-key navigation advanced correctly; presenter and print routes loaded, with print footers numbered 01–36 independently. A Chromium PDF smoke export was generated, not page-by-page reviewed. Build/browser/PDF artifacts live in `/tmp`, not the repository. Fonts still require Google Fonts or installed local fallbacks.
 
 Parent verification repeated the production build and all 36 Chromium layout
-checks after integration; no runtime errors or content/footer overflow. Existing
-Go race tests, vet, and the three-stage local HTTP demo passed. No tests were added.
+checks after integration; no runtime errors or content/footer overflow. (The Go
+examples and demo were removed on 2026-12-31.) No tests were added.
 The newly installed deck-local CLI's development server showed missing UnoCSS
 utility rules (navigation labels became visible), while its production output
 rendered correctly. That development-toolchain issue remains unmodified; the

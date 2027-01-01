@@ -3,7 +3,7 @@
 const chapters = [
   { question: 'What does this look like in Go?', detail: 'Flask + Celery → one Go handler' },
   { question: 'What if we just add', code: 'go', detail: 'Goroutines, channels, three attempts' },
-  { question: 'What happens on deploy?', detail: 'Context, signals, select, drain' },
+  { question: 'How do you stop a goroutine?', detail: 'Context, select, close, drain' },
 ]
 </script>
 

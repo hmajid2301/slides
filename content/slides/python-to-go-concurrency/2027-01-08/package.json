@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "slidev slides.md --open",
     "dev:themes": "slidev theme-preview.md --port 3051 --open",
-    "test": "cd examples && go test -race ./... && go vet ./...",
     "build": "slidev build slides.md --base ${PAGES_PATH_PREFIX:-}/python-to-go-concurrency/2027-01-08/ --out dist"
   },
   "devDependencies": {

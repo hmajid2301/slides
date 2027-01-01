@@ -136,22 +136,6 @@ src: ./pages/service-story.md
 ---
 
 ---
-class: runtime-animation
-clicks: 0
----
-
-<OneProcess :step="4" />
-
-<!--
-- Where we ended up: one binary
-- handler, jobs channel, goroutines
-- Unbounded go loses data; bound it with a pool
-- Stop server, close, wait
-- Celery buys durability; here it's yours
-→ Questions?
--->
-
----
 layout: statement
 section: 'questions'
 ---
@@ -166,6 +150,8 @@ section: 'questions'
 </div>
 
 <!--
+- Recap: one binary; a pool bounds go and logs failures; stop, close, wait
+- Celery buys durability; here it's yours
 - Which of your services run a worker tier?
 - Free-threaded Python: opt-in build, still not the default in 3.15
 - asyncio: uploads yes, scrubbing no

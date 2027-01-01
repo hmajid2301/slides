@@ -24,7 +24,7 @@ const flood = [118, 146, 174, 202, 230, 258, 286].map((y, i) => ({ y, delay: `${
 
 const captions: Record<number, string> = {
   1: 'Requests wait', 3: 'Two clusters', 4: 'One at a time', 5: 'Silently lost',
-  6: 'Queue full', 7: 'Nothing lost', 8: 'Lost on deploy?', 9: 'Drained',
+  6: 'Queue full', 7: 'Keeping up', 8: 'Lost on deploy?', 9: 'Drained',
 }
 // WaitGroup count for the pool beats; steps 1-4 add or finish one worker each.
 const wgSteps = computed(() => live.value ? Math.max(0, Math.min(4, Math.trunc(props.step))) : 4)
@@ -65,7 +65,7 @@ const descriptions: Record<number, string> = {
   4: 'The Go port still handles one event at a time. Requests still pile up.',
   5: 'One goroutine per event floods S3, which answers 503 SlowDown. Clients still get 200 OK; the failed events are lost.',
   6: 'A queue with one consumer. The queue fills, the handler blocks, latency climbs.',
-  7: 'Four workers read the same queue. Latency is flat.',
+  7: 'Four workers read the same queue and keep up. Latency is flat. An upload that still fails is logged, then dropped.',
   8: 'A deploy sends SIGTERM while events are still queued.',
   9: 'The queue is closed, the workers finish what is queued, then the service exits.',
 }
