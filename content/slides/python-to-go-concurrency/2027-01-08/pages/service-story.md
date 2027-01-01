@@ -1,13 +1,89 @@
 ---
 layout: section
-label: '01 · go basics'
+label: '01 · the rewrite'
 ---
 
 # What does this look like in Go?
 
 <!--
-- Same pieces, in Go
-- archive: the Celery task
+- Start from the Python service
+- Rewrite it, one piece at a time
+-->
+
+---
+layout: code-hero
+---
+
+```python {*|4-6|8-12}
+app = Flask(__name__)
+celery = Celery(broker="redis://localhost")
+
+@celery.task
+def archive(event):
+    upload(event["id"], scrub(event))
+
+@app.post("/events")
+def events():
+    for e in request.get_json()["events"]:
+        archive.delay(e)
+    return "", 200
+```
+
+<!--
+- The whole Python service, one file
+- Flask in front, Celery behind, Redis between
+[click]
+- The task: scrub, then upload
+- Runs on the worker cluster
+[click]
+- The route: queue each event, answer 200
+- .delay(): "do this later, somewhere else"
+→ What's this in Go?
+-->
+
+---
+layout: code-hero
+---
+
+````md magic-move
+```python
+@app.post("/events")
+def events():
+    for e in request.get_json()["events"]:
+        archive.delay(e)
+    return "", 200
+```
+```go {*|1|2-7|8-10}
+func handle(w http.ResponseWriter, r *http.Request) {
+    var batch Batch
+    err := json.NewDecoder(r.Body).Decode(&batch)
+    if err != nil {
+        w.WriteHeader(400)
+        return
+    }
+    for _, e := range batch.Events {
+        archive(e) // .delay()?
+    }
+}
+```
+````
+
+<!--
+- Just the route
+[click]
+- Same route in Go, net/http only
+[click]
+- w: the response; r: the request
+- No return value: write to w; 200 by default
+[click]
+- Decode the body into a Batch
+- &batch: "fill this one in"
+- Failed? err, not an exception → 400
+[click]
+- range: index and value; _ drops the index
+- archive(e): runs now, in the handler
+- .delay() → ? Hold that thought
+→ What's a Batch?
 -->
 
 ---
@@ -54,7 +130,7 @@ type Event struct {
 
 <!--
 - The batch a client sends
-- Python: a dict, any keys
+- Python: a dict, any keys; Go: a type
 [click]
 - Go: fields declared up front
 [click]
@@ -62,6 +138,7 @@ type Event struct {
 [click]
 - Name, then type
 - Tag: which JSON key fills it
+- Typo: compile error, not KeyError
 → How does JSON get in there?
 -->
 
@@ -80,52 +157,7 @@ clicks: 3
 - "logs" → Logs, a slice of strings
 [click]
 - "debug": no field → skipped, no error
-→ In code?
--->
-
----
-layout: code-hero
----
-
-````md magic-move
-```go {1|2-6|7-11}
-var batch Batch
-body, err := io.ReadAll(r.Body)
-if err != nil {
-    w.WriteHeader(400)
-    return
-}
-err = json.Unmarshal(body, &batch)
-if err != nil {
-    w.WriteHeader(400)
-    return
-}
-```
-```go
-err = json.Unmarshal(body, &batch)
-
-e := batch.Events[0]
-fmt.Println(e.ID)
-// c3-b17-e4
-fmt.Println(e.Logs[0])
-// ana@example.com from 10.3.0.4 …
-```
-````
-
-<!--
-- var: an empty Batch
-- w, r: the response and the request
-[click]
-- Read the request body: bytes
-- Failed read → err, not an exception
-[click]
-- Unmarshal ≈ json.loads; fills fields by tag
-- &batch: "write into this one"
-- Bad JSON → 400
-[click]
-- Fields, not keys: e.ID, not event["id"]
-- Typo → compile error, not KeyError
-→ What's err?
+→ What about that err?
 -->
 
 ---
@@ -144,13 +176,17 @@ class: definition
 layout: code-hero
 ---
 
-```go {1|2|3-5|6}
+```go {1|2|3-5|6-9|10}
 func archive(e Event) error {
     body, err := scrub(e)
     if err != nil {
         return fmt.Errorf("scrub %s: %w", e.ID, err)
     }
-    return upload(e.ID, body)
+    err = upload(e.ID, body)
+    if err != nil {
+        return fmt.Errorf("upload %s: %w", e.ID, err)
+    }
+    return nil
 }
 ```
 
@@ -161,224 +197,13 @@ func archive(e Event) error {
 - := declares; two results, value and error
 [click]
 - Check it, return early
-- %w wraps: adds context, keeps the cause
+- %w wraps: adds the event ID, keeps the cause
 [click]
-- upload returns its error too
-→ What does the wrapped error look like?
--->
-
----
-class: runtime-animation
-clicks: 3
----
-
-<ErrorWrap :step="$clicks" />
-
-<!--
-- scrub fails; cause shortened here
+- Same for upload
 [click]
-- archive wraps it: event ID in front
-[click]
-- Worker logs one line: which event, and why
-[click]
-- errors.Is still finds the cause inside
-→ How would we test it without S3?
--->
-
----
-class: definition
----
-
-**Method**: a function that belongs to a type.
-
-<p class="python">Closest in Python: a method with <code>self</code></p>
-
-<!--
-- Go names self yourself: (s S3)
-→ What does that look like?
--->
-
----
-layout: code-hero
----
-
-```go {1-3|5|6-8|10-14}
-type S3 struct {
-    Bucket string
-}
-
-func (s S3) Put(key string, body []byte) error {
-    url := s.Bucket + "/" + key
-    return putObject(url, body)
-}
-
-var store = S3{Bucket: "archive"}
-
-func upload(key string, body []byte) error {
-    return store.Put(key, body)
-}
-```
-
-<!--
-- A struct holding the bucket
-[click]
-- (s S3): the receiver, written before the name
-[click]
-- s.Bucket: like self.bucket
-[click]
-- S3{...} builds one; no constructor
-- store.Put: s is store
-→ And in tests?
--->
-
----
-class: definition
----
-
-**Interface**: a list of methods. Any type that has those methods can be used.
-
-<p class="python">Closest in Python: <code>typing.Protocol</code></p>
-
-<!--
-- No implements; checked by the compiler
-→ What does that look like?
--->
-
----
-class: runtime-animation
-clicks: 3
----
-
-<InterfaceSocket :step="$clicks" />
-
-<!--
-- archive wants a Store: anything with Put
-[click]
-- S3 has Put → fits
-[click]
-- Memory has Put → fits; no network
-[click]
-- Disk has Save, not Put → compile error
-- Caught before it runs
-→ In code?
--->
-
----
-layout: code-hero
----
-
-```go {1-3|5-7|9-14}
-type Store interface {
-    Put(key string, body []byte) error
-}
-
-func (s S3) Put(key string, body []byte) error {
-    return putObject(s.Bucket+"/"+key, body)
-}
-
-type Memory map[string][]byte
-
-func (m Memory) Put(key string, body []byte) error {
-    m[key] = body
-    return nil
-}
-```
-
-<!--
-- Store: anything with Put
-[click]
-- S3 already has Put → it's a Store
-[click]
-- Memory: a map with a Put method, for tests
-- Never says "implements Store"
-→ So what can archive take?
--->
-
----
-layout: code-hero
----
-
-```go {1|6|9|11-13}
-func archive(st Store, e Event) error {
-    body, err := scrub(e)
-    if err != nil {
-        return fmt.Errorf("scrub %s: %w", e.ID, err)
-    }
-    return st.Put(e.ID, body)
-}
-
-err := archive(S3{Bucket: "archive"}, e)
-
-mem := Memory{}
-err = archive(mem, e)
-fmt.Println(len(mem), err) // 1 <nil>
-```
-
-<!--
-- Takes a Store, not an S3
-[click]
-- st.Put: whichever store it was given
-[click]
-- Prod: S3
-[click]
-- Tests: Memory, no network
-- One event stored, no error
-- Demo keeps a plain upload func; this is the shape you'd grow into
-→ What about real dependencies, like a DB?
--->
-
----
-layout: code-hero
----
-
-```go {1-4|6-8|10|12-16}
-type Archiver struct {
-    store Store
-    db    *sql.DB
-}
-
-func NewArchiver(store Store, db *sql.DB) *Archiver {
-    return &Archiver{store: store, db: db}
-}
-
-func (a *Archiver) Archive(e Event) error { … }
-
-db, err := sql.Open("pgx", os.Getenv("DATABASE_URL"))
-if err != nil {
-    log.Fatal(err)
-}
-a := NewArchiver(S3{Bucket: "archive"}, db)
-```
-
-<!--
-- Dependencies live in a struct (≈ __init__ args)
-[click]
-- NewX: plain function by convention; no constructor keyword
-- &: return a pointer, one shared Archiver
-[click]
-- Body: scrub → a.store.Put → a.db.Exec; no globals
-[click]
-- main builds the real DB and S3 once, passes them in
-- Tests: NewArchiver(Memory{}, testDB)
-→ How does it fit together?
--->
-
----
-class: runtime-animation
-clicks: 3
----
-
-<DependencyWiring :step="$clicks" />
-
-<!--
-- main opens the DB, builds S3, once
-[click]
-- NewArchiver holds both
-[click]
-- Workers call a.Archive; no globals
-[click]
-- Tests: same Archiver, test DB + Memory
-→ How do we run it in the background?
+- nil: no error
+- Celery task ≈ this function
+→ So how do we run it in the background?
 -->
 
 ---
@@ -450,28 +275,14 @@ for _, e := range batch.Events {
 }
 ```
 
+<GopherTip mode="proverb" source="Dave Cheney">Never start a goroutine without knowing how it will stop.</GopherTip>
+
 <!--
-- range: index and value; _ drops the index
+- Gopher: hold that thought, deploy answers it
+- The handler loop, one word added
 - A goroutine per event, like archive.delay()
 - Handler returns at once → 200
-→ What happens after it returns?
--->
-
----
-class: runtime-animation
-clicks: 3
----
-
-<SpawnTimeline :step="$clicks" />
-
-<!--
-- One goroutine running
-[click]
-- go: a second one starts
-[click]
-- And another
-[click]
-- All run at once; main doesn't wait
+- main doesn't wait for them
 → Who runs all these?
 -->
 
@@ -491,25 +302,8 @@ clicks: 3
 - P: a slot to run Go code
 [click]
 - Many Gs, few threads
-→ Can they run at the same time?
--->
-
----
-class: runtime-animation
-routeAlias: scheduler-parallelism
-clicks: 3
----
-
-<SchedulerDiagram scene="parallelism" :step="$clicks" />
-
-<!--
-- Two Ps → two at once
-[click]
-- Others wait their turn
-[click]
-- GOMAXPROCS = number of cores
-[click]
-- No GIL: every P can scrub
+- GOMAXPROCS = cores, or the pod's CPU limit (Go 1.25+)
+- No GIL: every P can scrub at once
 → What does each one cost?
 -->
 
@@ -539,9 +333,10 @@ clicks: 1
 <!--
 - Malwarebytes' first attempt
 [click]
-- Thousands at once; S3: 503 SlowDown
+- Thousands at once; ours: S3 throttles (503 SlowDown)
+- Theirs: "crashed and burned"
 - Clients still get 200
-- Demo: about half never stored
+- Failed uploads: never stored, nobody told
 -->
 
 ---
@@ -567,7 +362,10 @@ class: definition
 
 <p class="python">Closest in Python: <code>queue.Queue</code></p>
 
+<GopherTip mode="proverb" source="Go Proverbs">Don't communicate by sharing memory, share memory by communicating.</GopherTip>
+
 <!--
+- Gopher: pass the event, don't share it
 - Built into the language
 - Our broker, in memory
 - With a size: a queue
@@ -594,18 +392,14 @@ clicks: 2
 
 ---
 class: runtime-animation
-clicks: 2
 ---
 
-<ChannelPatterns :step="$clicks" />
+<ChannelPatterns only="fan-out" />
 
 <!--
-- Fan-out: one sender, many workers; our pool, later
-[click]
-- Fan-in: many senders, one receiver; collect results
-[click]
-- Pipeline: decode → scrub → upload, a channel between each
-- Like a Unix pipe or a Beam pipeline
+- Fan-out: one sender, many workers
+- The handler sends; workers share the work
+- Our pool, in a few slides
 → In code?
 -->
 
@@ -620,7 +414,7 @@ go func() {
     for e := range jobs {
         err := archive(e)
         if err != nil {
-            log.Print(err)
+            slog.Error("archive failed", "err", err)
         }
     }
 }()
@@ -638,31 +432,11 @@ for _, e := range batch.Events {
 - go func() { … }(): start this block as a goroutine
 - range: receive until closed
 - One worker: Malwarebytes' second attempt
+- slog: structured logs, key-value pairs (stdlib)
 [click]
 - Every request sends to the same jobs
-- <- sends; waits if full
+- <- sends; waits if full: the handler blocks
 → What if it can't keep up?
--->
-
----
-class: runtime-animation
-routeAlias: channel-buffer
-clicks: 4
----
-
-<ChannelDiagram scene="buffer" :workers="1" :step="$clicks" />
-
-<!--
-- Queue full, one worker busy
-[click]
-- Handler can't send: it waits
-[click]
-- Worker finishes one
-[click]
-- Takes the next; a slot opens
-[click]
-- Handler carries on
-→ Under load?
 -->
 
 ---
@@ -675,8 +449,8 @@ clicks: 1
 <!--
 - One worker behind the queue
 [click]
-- Fills; handlers wait to send
-- p99 7 s: worse than the loop
+- Fills; handlers block on send
+- Latency climbs (their chart); clients time out
 -->
 
 ---
@@ -699,26 +473,8 @@ class: definition
 <p class="python">Closest in Python: <code>t.join()</code> for every thread</p>
 
 <!--
-→ What does that look like?
--->
-
----
-class: runtime-animation
-clicks: 3
----
-
-<WaitGroupCounter :step="$clicks" />
-
-<!--
-- Starts at 0
-[click]
-- Each worker: Add(1) as it starts → 3
-- main's wg.Wait() blocks
-[click]
-- Worker 1 finishes: Done() → 2
-[click]
-- The rest finish → 0, Wait returns
-- We'll call Wait at deploy
+- Add(1) before each go, Done() when a worker ends
+- wg.Wait() blocks until zero; we call it at deploy
 → How do we start n workers?
 -->
 
@@ -736,12 +492,14 @@ for range n {
         for e := range jobs {
             err := archive(e)
             if err != nil {
-                log.Print(err)
+                slog.Error("archive failed", "err", err)
             }
         }
     }()
 }
 ```
+
+<GopherTip v-click="2" mode="warn">GIL-ty free, not race-free: share only <code>jobs</code>, or <code>sync.Mutex</code> + <code>go test -race</code></GopherTip>
 
 <!--
 - n := 4: four workers, like the diagram
@@ -750,7 +508,12 @@ for range n {
 - defer: run when this func returns, like finally
 [click]
 - Same worker loop as before, n times
-- Demo uses 48: set by S3's limit (64), not cores
+- Fan-out: one channel, n workers
+- Real n: set by S3's limits, not cores
+- Gopher: no GIL = no safety net; workers share only the channel
+- If asked: Go 1.25+ wg.Go(f) = Add + defer Done
+- If asked, retries: none; the failed event is gone. Retry in archive, or a broker
+- If asked, panics: one panic kills the process and its queue. Return errors
 → Under load?
 -->
 
@@ -764,7 +527,7 @@ clicks: 4
 <!--
 - Batches keep coming in; no workers yet, so jobs fills up
 [click]
-- w1: Add(1) → wg 1; the queue starts to drain
+- w1 started (Add(1) → wg 1); the queue starts to drain
 [click]
 - w2 → 2
 [click]
@@ -774,22 +537,6 @@ clicks: 4
 - Uploads complete faster with each worker
 - Never more than S3 allows → no 503s
 - Errors: logged, not lost silently
-→ Did it matter for them?
--->
-
----
-layout: statement
----
-
-# 100 servers → 4
-
-Malwarebytes, 2015: their unbounded Go version needed 100 servers. The pool needed 4.
-
-[Handling 1 Million Requests per Minute with Go](http://marcio.io/2015/07/handling-1-million-requests-per-minute-with-golang/)
-
-<!--
-- Go to Go: same three attempts
-- Pool: ~20, then 4 servers
 → What happens on deploy?
 -->
 
@@ -806,23 +553,6 @@ label: '03 · deploy'
 
 ---
 class: runtime-animation
-clicks: 2
----
-
-<RollingDeploy :step="$clicks" />
-
-<!--
-- Rolling deploy: two pods running v1
-[click]
-- v2 starts, gets traffic too
-[click]
-- First v1: SIGTERM, traffic stops
-- Its queue is still full
-→ Inside that pod?
--->
-
----
-class: runtime-animation
 clicks: 1
 ---
 
@@ -830,22 +560,9 @@ clicks: 1
 
 <!--
 - Running pool
+- Deploy: new version up, old one gets SIGTERM
 [click]
-- Deploy: SIGTERM
-- Events still queued
-→ Just kill it?
--->
-
----
-
-<!-- Template: https://imgflip.com/memegenerator/One-Does-Not-Simply -->
-<div class="memebox">
-  <img src="/memes/one-does-not-simply.jpg" alt="Boromir: one does not simply" />
-  <div class="meme-top">One does not simply</div>
-  <div class="meme-bottom">kill a service with jobs still queued</div>
-</div>
-
-<!--
+- SIGTERM; traffic stops, events still queued
 - kill -9: queue gone, events lost
 → How do we hear SIGTERM?
 -->
@@ -859,55 +576,54 @@ class: definition
 <p class="python">Closest in Python: <code>threading.Event</code></p>
 
 <!--
-- Done(): the channel that closes when it fires
-→ What does that look like?
--->
-
----
-class: runtime-animation
-clicks: 2
----
-
-<SignalContext :step="$clicks" />
-
-<!--
-- main parked on <-ctx.Done()
-[click]
-- Deploy: SIGTERM
-[click]
-- Done() closes; every waiter wakes
-- main starts the stop sequence
-→ In code?
+- New to most Python devs; slow down here
+- Passed in, not global
+→ In Python terms?
 -->
 
 ---
 layout: code-hero
 ---
 
-```go {1-2|4-6|7|8}
-srv := &http.Server{Addr: ":8080", Handler: handler}
-go srv.ListenAndServe()
+````md magic-move
+```python
+stop = threading.Event()
 
-ctx, stop := signal.NotifyContext(
-    context.Background(),
-    os.Interrupt, syscall.SIGTERM)
-defer stop()
-<-ctx.Done()
+def worker():
+    stop.wait()
+    print("stopping")
+
+threading.Thread(target=worker).start()
+stop.set()
 ```
+```go {*|1|3-6|8}
+ctx, cancel := context.WithCancel(context.Background())
+
+go func() {
+    <-ctx.Done()
+    fmt.Println("stopping:", ctx.Err())
+}()
+
+cancel()
+```
+````
 
 <!--
-- main: start the HTTP server in a goroutine
-- net/http runs each request in its own goroutine
+- Python: a flag threads wait on
 [click]
-- A context that SIGTERM cancels
-- os.Interrupt: Ctrl-C when running locally
-- Background(): the empty root context
+- Go: same idea, a context
 [click]
-- defer: tidy up when main returns
+- WithCancel: a context and its cancel func
+- Background(): the empty root
 [click]
-- <-ctx.Done(): wait here until it fires
-- ListenAndServe's error: thrown away, like go archive(e)
-→ What if the server dies first?
+- <-ctx.Done(): wait, like stop.wait()
+- Done() is a channel; it closes on cancel
+- ctx.Err(): why: canceled, or deadline exceeded
+[click]
+- cancel() ≈ stop.set()
+- Illustrative: main may exit before the print
+- Unlike Event: passed down, children stop too, can have deadlines
+→ SIGTERM, or the server dying: wait on both?
 -->
 
 ---
@@ -919,23 +635,7 @@ class: definition
 <p class="python">Closest in Python: <code>asyncio.wait(…, return_when=FIRST_COMPLETED)</code></p>
 
 <!--
-→ What does that look like?
--->
-
----
-class: runtime-animation
-clicks: 2
----
-
-<SelectRace :step="$clicks" />
-
-<!--
 - Two things can end main: SIGTERM, or the server dying
-- select blocks on both
-[click]
-- SIGTERM first: stop sequence
-[click]
-- Another day: server dies first → log.Fatal
 → In code?
 -->
 
@@ -943,9 +643,15 @@ clicks: 2
 layout: code-hero
 ---
 
-```go {1-2|4-5|6-7}
+```go {1-3|5-8|10-14}
+srv := &http.Server{Addr: ":8080", Handler: handler}
 srvErr := make(chan error, 1)
 go func() { srvErr <- srv.ListenAndServe() }()
+
+ctx, stop := signal.NotifyContext(
+    context.Background(),
+    os.Interrupt, syscall.SIGTERM)
+defer stop()
 
 select {
 case <-ctx.Done():
@@ -955,16 +661,19 @@ case err := <-srvErr:
 ```
 
 <!--
-- Same server, but keep its error this time
-- If it ever stops, the error lands on srvErr
+- main: start the server in a goroutine
+- Keep its error: lands on srvErr if it ever stops
+- net/http runs each request in its own goroutine
 [click]
+- Same Done(); this time SIGTERM cancels it
+- os.Interrupt: Ctrl-C locally
+- defer stop(): tidy up when main returns
+[click]
+- Wait on both, whichever first
 - SIGTERM: carry on to the stop sequence
-[click]
 - Server died: log and exit
-- Whichever happens first
 → Then what?
 -->
-
 ---
 layout: code-hero
 routeAlias: cancellation-lifecycle
@@ -982,6 +691,8 @@ close(jobs)
 wg.Wait()
 ```
 
+<GopherTip v-click="3">Kubernetes sends SIGKILL after 30 s by default: keep the drain under it</GopherTip>
+
 <!--
 - WithTimeout: a context that cancels itself after 10 s
 [click]
@@ -991,6 +702,7 @@ wg.Wait()
 - close: no more jobs; range ends once empty
 [click]
 - Wait for every worker
+- Gopher: 10 s fits inside k8s' 30 s grace period
 → Why stop the server first?
 -->
 
@@ -1008,28 +720,50 @@ wg.Wait()
 <!--
 - Send on a closed channel: panic
 - So: stop the server, then close, then wait
-→ What happens to queued events on close?
+→ Why close, not cancel the context?
 -->
 
 ---
-class: runtime-animation
-routeAlias: channel-close
-clicks: 4
+layout: split-code
+clicks: 1
 ---
 
-<ChannelDiagram scene="close" :step="$clicks" />
+```go
+// drain: ours
+for e := range jobs {
+    archive(e)
+}
+```
+
+::right::
+
+<div v-click>
+
+```go
+// stop now
+for {
+    select {
+    case <-ctx.Done():
+        return
+    case e := <-jobs:
+        archive(e)
+    }
+}
+```
+
+</div>
 
 <!--
-- Two events still queued
+- Two ways to stop a worker
+- close: "no more work, finish the queue"
+- Queued events stay; range ends once empty
+- Python: sentinel, or Queue.shutdown() (3.13+)
 [click]
-- Close: they stay
-[click]
-- Worker takes A (ok=true)
-[click]
-- Takes B
-[click]
-- Empty + closed: range ends
-- ok=true/false: what range checks for you; skip aloud
+- ctx: "stop now", queued events dropped
+- The select you'll see most in real Go
+- Python: Event.set() / task.cancel()
+- Deploy wants drain → close
+- ctx for deadlines: pass it into the S3 call
 → Did it drain?
 -->
 
@@ -1050,25 +784,8 @@ clicks: 4
 - → 1
 [click]
 - → 0: Wait() returns, process exits
+- Deploy carries on: nothing lost
 - Not a broker: a crash still loses the queue
-→ And the rest of the deploy?
--->
-
----
-class: runtime-animation
-clicks: 3
----
-
-<RollingDeploy :step="$clicks + 2" />
-
-<!--
-- Back to the deploy: v1 has SIGTERM
-[click]
-- It drains its queue
-[click]
-- Exits; the next v1 does the same
-[click]
-- All v2, nothing lost
 → How do we ship it?
 -->
 
@@ -1078,14 +795,15 @@ routeAlias: go-build
 ---
 
 ```sh
-cd examples/archiver
-go run . -mode pool      # compile and start
+go run .                 # compile and start
 go build -o archiver .   # or one binary
-./archiver -mode pool
+./archiver
 ```
+
+<GopherTip>Cross-compile, no Docker: <code>GOOS=linux GOARCH=arm64 go build</code></GopherTip>
 
 <!--
 - No virtualenv
-- Match OS / arch
+- Gopher: build for any OS / arch from your laptop
 → So what did we build?
 -->

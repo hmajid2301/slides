@@ -3,7 +3,7 @@ import { useNav, useSlideContext } from '@slidev/client'
 import { computed, unref, useId } from 'vue'
 
 // %w wraps an error in context and keeps the original inside.
-// 0 scrub returns an error. 1 archive wraps it with the event ID.
+// 0 upload returns an error (S3 503). 1 archive wraps it with the event ID.
 // 2 the worker logs the whole chain. 3 errors.Is still finds the original.
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 3 })
 const { $renderContext } = useSlideContext()
@@ -12,7 +12,7 @@ const id = `wrap-${useId()}`
 const s = computed(() => unref(isPrintMode) || !['slide', 'presenter'].includes(unref($renderContext))
   ? 3 : Math.max(0, Math.min(3, Math.trunc(props.step))))
 const captions = [
-  'scrub returns an error.',
+  'upload returns an error: S3 answered 503.',
   'archive wraps it with the event ID using %w. The original stays inside.',
   'The worker logs the whole chain on one line.',
   'errors.Is looks inside the wrapper and still finds the original error.',
@@ -22,7 +22,7 @@ const captions = [
 <template>
   <svg class="wrap" viewBox="0 0 1180 420" role="img" :aria-labelledby="`${id}-title ${id}-desc`">
     <title :id="`${id}-title`">Wrapping an error</title>
-    <desc :id="`${id}-desc`">{{ captions[s] }} The original error text is shortened.</desc>
+    <desc :id="`${id}-desc`">{{ captions[s] }}</desc>
     <defs>
       <marker :id="id" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
         <path d="M0 0 L8 4 L0 8" fill="none" stroke="currentColor" stroke-width="2" />
@@ -30,26 +30,26 @@ const captions = [
     </defs>
 
     <!-- scrub returns an error -->
-    <text class="head" x="160" y="70" text-anchor="middle">scrub(e)</text>
+    <text class="head" x="160" y="70" text-anchor="middle">upload(…)</text>
     <rect class="err" x="50" y="160" width="220" height="70" rx="8" />
-    <text class="code" x="160" y="204" text-anchor="middle">json: …</text>
+    <text class="code" x="160" y="204" text-anchor="middle">s3: 503 …</text>
 
     <!-- archive wraps it -->
     <g class="fade" :class="{ on: s >= 1 }">
       <path class="ink" d="M280 195 H372" :marker-end="`url(#${id})`" />
       <text class="head" x="660" y="70" text-anchor="middle">archive(e)</text>
       <rect class="outer" x="380" y="120" width="560" height="150" rx="12" />
-      <text class="code accent" x="404" y="204">scrub c3-b17-e4:</text>
+      <text class="code accent" x="404" y="204">upload c3-b17-e4:</text>
       <rect class="err" :class="{ found: s === 3 }" x="700" y="160" width="220" height="70" rx="8" />
-      <text class="code" x="810" y="204" text-anchor="middle">json: …</text>
-      <text class="detail" x="660" y="298" text-anchor="middle">fmt.Errorf("scrub %s: %w", e.ID, err)</text>
+      <text class="code" x="810" y="204" text-anchor="middle">s3: 503 …</text>
+      <text class="detail" x="660" y="298" text-anchor="middle">fmt.Errorf("upload %s: %w", e.ID, err)</text>
     </g>
 
     <!-- the worker logs it -->
     <g class="fade" :class="{ on: s >= 2 }">
-      <text class="head" x="50" y="362">log.Print(err)</text>
+      <text class="head" x="50" y="362">slog.Error(…)</text>
       <rect class="log" x="300" y="330" width="840" height="54" rx="6" />
-      <text class="code" x="324" y="366">scrub c3-b17-e4: json: …</text>
+      <text class="code" x="324" y="366">err="upload c3-b17-e4: s3: 503 …"</text>
     </g>
 
     <!-- errors.Is looks inside -->

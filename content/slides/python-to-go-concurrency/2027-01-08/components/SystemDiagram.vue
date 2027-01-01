@@ -23,7 +23,7 @@ const sequential = computed(() => [1, 4].includes(b.value))
 const flood = [118, 146, 174, 202, 230, 258, 286].map((y, i) => ({ y, delay: `${(i * 0.17).toFixed(2)}s` }))
 
 const captions: Record<number, string> = {
-  1: 'Requests wait', 3: 'Two clusters', 4: 'One at a time', 5: 'Half lost',
+  1: 'Requests wait', 3: 'Two clusters', 4: 'One at a time', 5: 'Silently lost',
   6: 'Queue full', 7: 'Nothing lost', 8: 'Lost on deploy?', 9: 'Drained',
 }
 // WaitGroup count for the pool beats; steps 1-4 add or finish one worker each.
@@ -45,12 +45,6 @@ onMounted(() => {
     tick = setInterval(() => { uploaded.value += wg.value * 0.1 / 1.6 }, 100)
 })
 onUnmounted(() => clearInterval(tick))
-// Measured by examples/archiver/demo.py (see demo-output.txt).
-const stats: Record<number, string> = {
-  1: '18 req/s · p99 1.0 s', 4: '34 req/s · p99 0.5 s', 5: '259 req/s · 51% lost',
-  6: '9 req/s · p99 7.0 s', 7: '114 req/s · 0% lost',
-}
-const stat = computed(() => broken.value && settled.value ? stats[b.value] ?? '' : '')
 // Malwarebytes' three attempts, in order.
 const attempts: Record<number, string> = { 5: 'attempt 1', 6: 'attempt 2', 7: 'attempt 3' }
 
@@ -69,7 +63,7 @@ const descriptions: Record<number, string> = {
   1: 'The Python service scrubs and uploads one event at a time. Requests pile up; latency is high.',
   3: 'Celery: the web service puts tasks on a broker; a second cluster of workers uploads to S3.',
   4: 'The Go port still handles one event at a time. Requests still pile up.',
-  5: 'One goroutine per event floods S3, which answers 503 SlowDown. Clients still get 200 OK; about half the events are lost.',
+  5: 'One goroutine per event floods S3, which answers 503 SlowDown. Clients still get 200 OK; the failed events are lost.',
   6: 'A queue with one consumer. The queue fills, the handler blocks, latency climbs.',
   7: 'Four workers read the same queue. Latency is flat.',
   8: 'A deploy sends SIGTERM while events are still queued.',
@@ -167,7 +161,7 @@ const descriptions: Record<number, string> = {
         </rect>
       </g>
       <!-- data coming in: batches from clients, through the handler, into the queue -->
-      <template v-if="live && (b === 7 || b === 8)">
+      <template v-if="live && (b === 7 || (b === 8 && !broken))">
         <rect v-for="k in 3" :key="`in${k}`" class="token job" x="-9" y="-7" width="18" height="14" rx="3">
           <animateMotion path="M160 202 H500" dur="1.8s" :begin="`${-(k - 1) * 0.6}s`" repeatCount="indefinite" />
         </rect>
@@ -197,7 +191,6 @@ const descriptions: Record<number, string> = {
         <polyline class="latency" :class="{ bad: broken && [1, 4, 6].includes(b) }" :points="chart" />
       </g>
       <text class="tiny muted" x="1160" y="318" text-anchor="end">illustrative</text>
-      <text class="stat" x="900" y="356">{{ stat }}</text>
       <text v-if="attempts[b]" class="heading" x="20" y="40">{{ attempts[b] }}</text>
       <text class="caption" x="20" y="396">{{ caption }}</text>
     </g>
@@ -220,7 +213,6 @@ text { fill: currentColor; }
 .request { font-size: 20px; font-family: 'MonoLisa', 'JetBrains Mono', monospace; fill: var(--talk-accent); }
 .hot { font-weight: 700; }
 .caption { font-size: 40px; font-weight: 700; fill: var(--talk-accent); }
-.stat { font-size: 22px; font-weight: 600; font-family: 'MonoLisa', 'JetBrains Mono', monospace; }
 .ok { stroke: var(--talk-accent); }
 
 .token { fill: var(--talk-accent); }

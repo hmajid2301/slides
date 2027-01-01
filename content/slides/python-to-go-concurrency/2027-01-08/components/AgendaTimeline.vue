@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // The agenda as the three questions that open each section.
 const chapters = [
-  { question: 'What does this look like in Go?', detail: 'Structs, errors, interfaces' },
+  { question: 'What does this look like in Go?', detail: 'Flask + Celery → one Go handler' },
   { question: 'What if we just add', code: 'go', detail: 'Goroutines, channels, three attempts' },
-  { question: 'What happens on deploy?', detail: 'Context, select, drain on SIGTERM' },
+  { question: 'What happens on deploy?', detail: 'Context, signals, select, drain' },
 ]
 </script>
 

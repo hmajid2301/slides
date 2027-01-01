@@ -92,6 +92,7 @@ layout: code-hero
 - Batches of 20, 1000 lines each
 [click]
 - Scrub: emails and IPs out before storing
+- Scrub = CPU (holds the GIL); upload = network
 - Then one object per event in S3
 → Where does it go?
 -->
@@ -105,18 +106,18 @@ clicks: 4
 <OneProcess :step="$clicks" />
 
 <!--
-- Story from Malwarebytes (Go, 2015)
-- Usual setup: web, broker, worker cluster
-- Three things to run and page on
+- Malwarebytes, 2015: the usual answer is a worker tier
+- Web, broker, workers: three things to run
 [click]
-- Go: all of it in one process
+- Go: one process
+- Why: every core, no GIL, one binary
+- asyncio: overlaps uploads, not scrubbing
 [click]
-- Web tier → the HTTP handler
+- Web → handler
 [click]
-- Broker → a channel
+- Broker → channel
 [click]
-- Workers → goroutines, on every core
-- Not a benchmark; trade-offs at the end
+- Workers → goroutines
 → How do we get there?
 -->
 
@@ -126,7 +127,7 @@ clicks: 4
 
 <!--
 - One service, three chapters
-- Go basics → run it concurrently → ship it safely
+- Rewrite it → run it concurrently → ship it safely
 → What does this look like in Go?
 -->
 
@@ -144,26 +145,10 @@ clicks: 0
 <!--
 - Where we ended up: one binary
 - handler, jobs channel, goroutines
-→ What should you take away?
--->
-
----
-layout: statement
-section: 'takeaways'
----
-
-# Takeaways
-
-- Python threads share one core for CPU work. Goroutines don't.
-- `go` is cheap. Unbounded `go` loses data.
-- A channel and n workers: bounded, errors logged. Close, then wait.
-- Celery buys cores and durability. A Go pool buys cores in one process; durability is yours.
-
-<!--
-- GIL: the title
-- Bound it
-- Pool + stop order
-- Trade-off, not a verdict
+- Unbounded go loses data; bound it with a pool
+- Stop server, close, wait
+- Celery buys durability; here it's yours
+→ Questions?
 -->
 
 ---
@@ -212,3 +197,6 @@ section: 'appendix'
 - Untimed; links for later
 -->
 
+---
+src: ./pages/go-patterns.md
+---

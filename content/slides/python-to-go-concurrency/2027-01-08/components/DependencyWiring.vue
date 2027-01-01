@@ -3,7 +3,7 @@ import { useNav, useSlideContext } from '@slidev/client'
 import { computed, unref, useId } from 'vue'
 
 // Dependencies built once and passed in.
-// 0 main builds a DB and an S3 store. 1 NewArchiver holds both.
+// 0 main builds a DB, an S3 store and a logger. 1 NewArchiver holds both.
 // 2 workers call a.Archive. 3 tests pass a test DB and Memory instead.
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 3 })
 const { $renderContext } = useSlideContext()
@@ -12,11 +12,16 @@ const id = `wire-${useId()}`
 const s = computed(() => unref(isPrintMode) || !['slide', 'presenter'].includes(unref($renderContext))
   ? 3 : Math.max(0, Math.min(3, Math.trunc(props.step))))
 const test = computed(() => s.value === 3)
+const chips = [
+  { y: 110, main: 'sql.Open(…)', test: 'testDB' },
+  { y: 195, main: 'S3{Bucket: …}', test: 'Memory{}' },
+  { y: 280, main: 'slog.New(…)', test: 'DiscardHandler' },
+]
 const captions = [
-  'main opens the database and builds the S3 store once.',
-  'NewArchiver keeps both in a struct.',
+  'main opens the database, builds the S3 store and a logger, once.',
+  'NewArchiver keeps all three in a struct.',
   'Every worker calls a.Archive; nothing is global.',
-  'In tests, the same Archiver gets a test database and Memory.',
+  'In tests, the same Archiver gets a test database, Memory and a logger that discards.',
 ]
 </script>
 
@@ -33,24 +38,24 @@ const captions = [
     <!-- main (or a test) builds the dependencies -->
     <text class="head swap" :class="{ on: !test }" x="190" y="80" text-anchor="middle">main</text>
     <text class="head swap accent" :class="{ on: test }" x="190" y="80" text-anchor="middle">test</text>
-    <rect class="chip" :class="{ hot: test }" x="40" y="130" width="300" height="64" rx="8" />
-    <text class="code swap" :class="{ on: !test }" x="190" y="170" text-anchor="middle">sql.Open(…)</text>
-    <text class="code swap" :class="{ on: test }" x="190" y="170" text-anchor="middle">testDB</text>
-    <rect class="chip" :class="{ hot: test }" x="40" y="236" width="300" height="64" rx="8" />
-    <text class="code swap" :class="{ on: !test }" x="190" y="276" text-anchor="middle">S3{Bucket: …}</text>
-    <text class="code swap" :class="{ on: test }" x="190" y="276" text-anchor="middle">Memory{}</text>
+    <g v-for="c in chips" :key="c.y">
+      <rect class="chip" :class="{ hot: test }" x="40" :y="c.y" width="300" height="56" rx="8" />
+      <text class="code swap" :class="{ on: !test }" x="190" :y="c.y + 37" text-anchor="middle">{{ c.main }}</text>
+      <text class="code swap" :class="{ on: test }" x="190" :y="c.y + 37" text-anchor="middle">{{ c.test }}</text>
+    </g>
 
     <!-- NewArchiver holds them -->
     <g class="fade" :class="{ on: s >= 1 }">
-      <path class="ink" d="M340 162 C 400 162, 410 190, 462 190" :marker-end="`url(#${id})`" />
-      <path class="ink" d="M340 268 C 400 268, 410 240, 462 240" :marker-end="`url(#${id})`" />
-      <text class="head" x="625" y="80" text-anchor="middle">NewArchiver(store, db)</text>
-      <rect class="archiver" x="470" y="120" width="310" height="190" rx="12" />
-      <text class="code" x="500" y="170">Archiver</text>
-      <text class="field" x="500" y="222">db</text>
-      <text class="field type" :class="{ hot: test }" x="600" y="222">{{ test ? 'test DB' : '*sql.DB' }}</text>
-      <text class="field" x="500" y="270">store</text>
-      <text class="field type" :class="{ hot: test }" x="600" y="270">{{ test ? 'Memory' : 'S3' }}</text>
+      <path v-for="(c, i) in chips" :key="c.y" class="ink" :d="`M340 ${c.y + 28} C 400 ${c.y + 28}, 410 ${185 + i * 45}, 462 ${185 + i * 45}`" :marker-end="`url(#${id})`" />
+      <text class="head" x="625" y="80" text-anchor="middle">NewArchiver(store, db, logger)</text>
+      <rect class="archiver" x="470" y="110" width="310" height="220" rx="12" />
+      <text class="code" x="500" y="155">Archiver</text>
+      <text class="field" x="500" y="205">db</text>
+      <text class="field type" :class="{ hot: test }" x="600" y="205">{{ test ? 'test DB' : '*sql.DB' }}</text>
+      <text class="field" x="500" y="250">store</text>
+      <text class="field type" :class="{ hot: test }" x="600" y="250">{{ test ? 'Memory' : 'S3' }}</text>
+      <text class="field" x="500" y="295">logger</text>
+      <text class="field type" :class="{ hot: test }" x="600" y="295">{{ test ? 'discard' : '*slog.Logger' }}</text>
     </g>
 
     <!-- workers use it -->

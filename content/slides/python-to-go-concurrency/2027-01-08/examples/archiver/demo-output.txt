@@ -1,9 +1,0 @@
-16 clients · 20 events per batch · 1000 log lines per event · S3: 20ms per PUT, 503 above 64 at once · 32 CPU cores
-
-                             req/s          p99  cores     lost
-Python, loop                  17.6     1,031 ms    0.9       0%
-Python, 8 threads             20.9       827 ms    1.0       0%
-Go, loop                      33.7       478 ms    1.9       0%
-Go, go per event             259.1       153 ms   22.8      51%
-Go, queue + 1 worker           9.3     6,968 ms    0.2       0%
-Go, queue + 48 workers       113.6       163 ms    6.4       0%

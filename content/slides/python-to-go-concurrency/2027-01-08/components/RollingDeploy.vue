@@ -13,11 +13,10 @@ const id = `roll-${useId()}`
 const live = computed(() => !unref(isPrintMode) && ['slide', 'presenter'].includes(unref($renderContext)))
 const stage = computed(() => live.value ? Math.max(0, Math.min(5, Math.trunc(props.step))) : Math.trunc(props.step) <= 2 ? 2 : 5)
 
-type Pod = { ver: string, state: 'serving' | 'sigterm' | 'draining' | 'exited' | 'empty', queue: number }
+type Pod = { ver: string, state: 'serving' | 'sigterm' | 'draining' | 'empty', queue: number }
 const S = (ver: string, queue: number): Pod => ({ ver, state: 'serving', queue })
 const T = (ver: string): Pod => ({ ver, state: 'sigterm', queue: 3 })
 const D = (ver: string): Pod => ({ ver, state: 'draining', queue: 0 })
-const X = (ver: string): Pod => ({ ver, state: 'exited', queue: 0 })
 const E: Pod = { ver: '', state: 'empty', queue: 0 }
 const frames: Pod[][] = [
   [S('v1', 3), S('v1', 3), E],
@@ -25,7 +24,7 @@ const frames: Pod[][] = [
   [T('v1'), S('v1', 3), S('v2', 2)],
   [D('v1'), S('v1', 3), S('v2', 2)],
   [S('v2', 1), D('v1'), S('v2', 2)],
-  [S('v2', 2), X('v1'), S('v2', 2)],
+  [S('v2', 2), S('v2', 1), S('v2', 2)],
 ]
 const pods = computed(() => frames[stage.value])
 const PX = [470, 740, 1010]
@@ -37,7 +36,7 @@ const caption = computed(() => [
   'Drained, it exits; the next v1 does the same',
   'All v2. No event lost',
 ][stage.value])
-const status = (p: Pod) => ({ serving: 'serving', sigterm: 'SIGTERM', draining: 'SIGTERM \u00b7 draining', exited: 'exited \u2713', empty: '' })[p.state]
+const status = (p: Pod) => ({ serving: 'serving', sigterm: 'SIGTERM', draining: 'SIGTERM \u00b7 draining', empty: '' })[p.state]
 </script>
 
 <template>
@@ -78,8 +77,6 @@ text { fill: currentColor; }
 .pod > rect { fill: var(--talk-surface); stroke: var(--talk-ink); stroke-width: 2.5; transition: stroke .35s ease, opacity .35s ease; }
 .pod.empty > rect { fill: none; stroke: var(--talk-border); stroke-dasharray: 8 6; }
 .pod.draining > rect, .pod.sigterm > rect { stroke: var(--talk-accent); stroke-width: 3.5; }
-.pod.exited { opacity: .45; }
-.pod.exited > rect { stroke-dasharray: 8 6; }
 .ver { font-size: 30px; font-weight: 800; font-family: var(--slidev-code-font-family, monospace); }
 .status { font-size: 19px; font-weight: 700; fill: var(--talk-muted); }
 .pod.draining .status, .pod.sigterm .status { fill: var(--talk-accent); }
